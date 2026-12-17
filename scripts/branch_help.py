@@ -114,6 +114,50 @@ def clone_envs(base, obs, src, dst) -> int:
     return cnt
 
 
+class ContactMonitor:
+    """Silent-overflow monitor for MuJoCo-Warp's shared contact pool and per-world constraint rows.
+
+    naconmax is shared by all worlds and contacts past it are dropped without a warning; njmax caps each world's
+    constraint rows. Every `every` steps: total contacts vs naconmax, and per lane the retained contact count and
+    whether its constraint count exceeded njmax."""
+
+    def __init__(self, base, every: int = 10):
+        import torch
+        self.base, self.every, self.n = base, every, base.num_envs
+        dev = base.device
+        self.samples = self.over = 0
+        self.max_ratio = self.sum_ratio = 0.0
+        self.per = torch.zeros(self.n, device=dev)
+        self.hits = torch.zeros(self.n, device=dev)
+
+    def __call__(self, i: int) -> None:
+        import torch
+        import warp as wp
+        if i % self.every:
+            return
+        wd = self.base.sim.wp_data
+        nacon, cap = int(wp.to_torch(wd.nacon)[0]), int(wd.naconmax)
+        k = min(nacon, cap)
+        wid = wp.to_torch(wd.contact.worldid)[:k].long()
+        self.per += torch.bincount(wid, minlength=self.n)[: self.n].float()
+        self.hits += (wp.to_torch(wd.nefc) > int(wd.njmax)).float()
+        self.samples += 1
+        self.over += int(nacon > cap)
+        self.max_ratio = max(self.max_ratio, nacon / cap)
+        self.sum_ratio += nacon / cap
+
+    def lane(self, j: int) -> dict:
+        c = max(self.samples, 1)
+        return {"cm_contacts_mean": round(float(self.per[j]) / c, 2), "cm_njmax_frac": round(float(self.hits[j]) / c, 4)}
+
+    def summary(self) -> dict:
+        c = max(self.samples, 1)
+        wd = self.base.sim.wp_data
+        return {"naconmax": int(wd.naconmax), "nconmax_per_world": int(wd.naconmax) // self.n, "njmax": int(wd.njmax),
+                "samples": self.samples, "overflow_share": round(self.over / c, 4), "max_nacon_ratio": round(self.max_ratio, 3),
+                "mean_nacon_ratio": round(self.sum_ratio / c, 3), "lanes_ever_over_njmax": int((self.hits > 0).sum())}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--name", required=True, help="output: logs/evals/<name>/ (branches.csv, summary.md/json)")

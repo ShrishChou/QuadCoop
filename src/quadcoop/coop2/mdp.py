@@ -276,6 +276,11 @@ class CoopPush2Command(Push2Command):
         self.c_rule = torch.zeros(n, dtype=torch.long, device=dev)  # 0 spread, 1 adjacent, 2 random
         self.c_reach_lim = torch.full((n, 2), self.cfg.engage_s, device=dev)  # s to reach the assigned contact
         self.c_reselect_t = torch.full((n,), 1e9, device=dev)  # s until the next re-selection
+        # lane_rng (IROS 2027 replay audit): per-env counter-based draws for the in-episode re-plan timer, so an env
+        # copied into another batch lane (branch_help.clone_envs copies both tensors) replays the same draws.
+        # c_rng_key is set by the script (same key = same random stream); off by default (global torch RNG, as in v1).
+        self.c_rng_key = torch.zeros(n, dtype=torch.long, device=dev)
+        self.c_rng_ctr = torch.zeros(n, dtype=torch.long, device=dev)
         self.c_switches = torch.zeros(n, device=dev)  # contact changes this episode
         self.c_prev_phi = torch.zeros(n, 2, device=dev)  # contact-approach potential, last step
         self.c_preobj = torch.zeros(n, 2, 2, device=dev)  # approach points (object frame, scaled)
@@ -1574,6 +1579,19 @@ class CoopPush2Command(Push2Command):
         self.c_fin[ids] = False
         return chg
 
+    def _urand(self, ids: torch.Tensor) -> torch.Tensor:
+        """One U(0, 1) draw per env in ids. Global torch RNG unless cfg.lane_rng; then a splitmix64 hash of the env's
+        (c_rng_key, c_rng_ctr), with the counter advanced, so copies of an env draw identically."""
+        if not getattr(self.cfg, "lane_rng", False):
+            return torch.rand(len(ids), device=self.device)
+        m64 = (1 << 63) - 1
+        z = (self.c_rng_key[ids] * 0x632BE59BD9B4E019 + self.c_rng_ctr[ids] * 0x9E3779B97F4A7C15 + 0x1234567) & m64
+        z = ((z ^ (z >> 30)) * 0x3F58476D1CE4E5B9) & m64
+        z = ((z ^ (z >> 27)) * 0x14D049BB133111EB) & m64
+        z = z ^ (z >> 31)
+        self.c_rng_ctr[ids] += 1
+        return (z >> 10).double().div(float(1 << 53)).float().clamp(0.0, 1.0 - 1e-7)
+
     def _reselect_expert(self, ids: torch.Tensor) -> None:
         """The expert planner's decision (_propose_expert), applied (apply_assignment)."""
         prop = self._propose_expert(ids)
@@ -1999,7 +2017,7 @@ class CoopPush2Command(Push2Command):
                 if bool(due.any()):
                     ids = due.nonzero().flatten()
                     nd = len(ids)
-                    self.c_reselect_t[ids] = 1e9 if once else lo + (hi - lo) * torch.rand(nd, device=self.device)
+                    self.c_reselect_t[ids] = 1e9 if once else lo + (hi - lo) * self._urand(ids)
                     self.c_res_t[ids] = 0.0
                     if self.cfg.expert and not once and self.cfg.slow_min_s > 0:  # this decision answered the slow question
                         self.c_slow_wait[ids] = torch.where(slow[ids], torch.full_like(self.c_slow_wait[ids], self.cfg.slow_min_s),
@@ -2609,6 +2627,8 @@ class CoopPush2CommandCfg(Push2CommandCfg):
     # slow-arrival re-plans: at most one per env per slow_min_s (0 = every step while a robot is overdue, as trained).
     # A KEEP leaves the overdue condition true, so without this the same question is asked again next step.
     slow_min_s: float = 0.0
+    # IROS 2027 replay audit: per-env counter-based draws for the re-plan timer (see _urand); False = v1 behaviour
+    lane_rng: bool = False
     # residual execution pilot (docs/residual_pilot.md): resid_<robot> inputs (forces, motion, shares, contact
     # geometry, 0.4 s history at 10 Hz) and the per-env gate (1 where the correction is enabled)
     resid: bool = False
