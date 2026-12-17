@@ -1,6 +1,6 @@
 # IROS 2027 analysis plan
 
-**Version 2 (draft, 17 Dec 2026). Status: DRAFT. Not frozen.**
+**Version 2.1 (draft, 17 Dec 2026). Status: DRAFT. Not frozen.**
 
 The plan is frozen by a commit whose subject starts `FREEZE analysis plan v2`. The commit message records the sha256 of:
 - this file;
@@ -16,7 +16,14 @@ The plan is frozen by a commit whose subject starts `FREEZE analysis plan v2`. T
 | version | date | primary framing | why it changed |
 |---|---|---|---|
 | v1 (draft) | 15–16 Dec 2026 | **H1:** the v1 recruitment dispatcher vs a strong static model at the 2 → 3 decision (fresh seeds 8701–8706). **H2:** fourth-robot interference and the hold intervention as a separate experiment (8721–8723). | Followed the original plan's step 08 rule. |
-| **v2 (this file)** | 17 Dec 2026 | **Mechanism study of adding a robot.** When does adding a robot reduce collective manipulation, which physical and coordination mechanisms explain it, and can preserving contacts or withdrawing the helper recover performance? Recruitment and release are controlled interventions. H1 is kept as a secondary result. The learned team-composition policy is discontinued for now. | The development findings below. Decided by the PI on 17 Dec 2026, before any confirmation seed was run. |
+| v2 | 17 Dec 2026 | **Mechanism study of adding a robot.** When does adding a robot reduce collective manipulation, which physical and coordination mechanisms explain it, and can preserving contacts or withdrawing the helper recover performance? Recruitment and release are controlled interventions. H1 is kept as a secondary result. The learned team-composition policy is discontinued for now. | The development findings below. Decided by the PI on 17 Dec 2026, before any confirmation seed was run. |
+| **v2.1 (this file)** | 17 Dec 2026 | Unchanged from v2: when does adding another robot reduce cooperative manipulation, which physical and coordination mechanisms explain it, and does preserving contacts or withdrawing surplus robots mitigate it. | The PI approved the v2 direction and the 6-seed, 3-repeat design, pending the development checks. Added, before any confirmation data:
+<br>- the temporary-recruitment arm (recwd) and contrasts T1/T2;
+<br>- time-resolved mechanism traces (§C.10);
+<br>- ghost validation (§C.11);
+<br>- robustness and dependence analyses (§C.12);
+<br>- the studentized sign-flip test (§C.3);
+<br>- the default-settings regression check. |
 
 ### Development findings behind v2
 
@@ -100,6 +107,7 @@ Every arm is a full restored copy of its root's state at the decision time. Repe
 | **hold** (contact preservation, intervention C) | k3 → 4 @ 20 s | As rec, but robot 4 takes the best feasible unused contact compatible with the incumbents. The pair and robot 3 keep their assignments for 10 s (`--hold-s 10`), then normal joint re-planning resumes. |
 | **ghost** (intervention B) | k3 @ 20 s | The team plans for robot 4 exactly as in rec: same call, same feasibility rule, arrival times from its staging point, and the same re-plans with a contact kept free for it. Robot 4 never leaves its parking spot. It is not counted as present (robot-seconds) and never pushes. |
 | **wd** (physical withdrawal) | k3 → 2 @ 20 s (robot 3); k4 → 3 @ 30 s (robot 4) | The newest robot stops pushing and walks straight out (up to 0.6 m/s, steering clear of teammates). It is removed from the field once it is 1.5 m beyond the object's radius, or after 8 s, or when the episode ends. The remaining team re-plans its contacts at once. |
+| **recwd** (temporary recruitment) | k3 → 4 @ 20 s, then → 3 at 30 s | As rec at 20 s. At 30 s (`--recwd-after 10`), robot 4 withdraws physically as in wd, if the episode is still live and robot 4 is in the team (its call was feasible). Episodes that end before 30 s keep their outcome. The arm is defined from the same 20 s trio state as stay and rec, so all three policies share one eligible population. |
 | uninterrupted roots k2, k3, k4 | — | The lanes the arms were copied from, continued unchanged: the restore check. |
 
 Each arm has 3 restored repeats per decision (`--dyn-reps 3`).
@@ -122,7 +130,13 @@ Eligibility counts are reported by decision time, root and mass.
 - **Estimate:** the mean over eligible decisions.
 - **95% CI:** percentile bootstrap over clusters, B = 10,000, analysis seed 20261217.
   - A cluster is seed × object × goal × placement: all masses of one placement and every decision time together.
-- **Test:** two-sided p from a cluster sign-flip permutation (10,000).
+- **Test:** two-sided p from a **studentized** cluster sign-flip permutation (10,000).
+  - Each cluster's sum of paired differences changes sign as a block. The statistic is the cluster-robust t.
+  - **Why it is valid here:**
+    - Under the sharp null, the two arms of a decision are exchangeable. Both are restored copies of the same state, continued under identically distributed replay noise.
+    - Flipping whole clusters respects any dependence among the decisions of a cluster: masses, decision times, and the 3 repeats.
+    - Studentization keeps the test asymptotically valid under the weaker null of zero mean effect with heterogeneous effects.
+  - The unstudentized flip and the cluster bootstrap CI are reported alongside. If they disagree about significance, the paper says so.
 - **Primary endpoint (P1):** α = 0.05.
 - **Key secondaries (S1, S2):** Holm–Bonferroni at familywise 0.05, tested whatever P1's result.
 - **Supporting contrasts and all mechanism outcomes:** estimates with 95% CIs, with no claim of significance.
@@ -142,6 +156,14 @@ Eligibility counts are reported by decision time, root and mass.
 | S3b | supporting | k3 @ 20 s: rec − ghost (robot 4's physical participation, given the re-plan) | success |
 | S4 | supporting | k2 @ 20 s: rec − stay (2 → 3: marginal contribution of robot 3) | success |
 | S5 | supporting | k3 @ 20 s: wd − stay (3 → 2) | success |
+| T1 | supporting (temporary recruitment) | k3 @ 20 s: recwd − stay | success, robot-seconds |
+| T2 | supporting (temporary recruitment) | k3 @ 20 s: recwd − rec | success, robot-seconds |
+
+**T1, T2 and P1 compare three policies on one population:** the eligible 20 s trios. They are never combined with S2, whose population is the 30 s quartets of an independent root lane. For each of the three policies, the analysis reports:
+- success;
+- total robot-seconds and robot-seconds after the decision;
+- the share of episodes ending before 30 s;
+- the share actually withdrawn at 30 s.
 
 **Outcomes reported for every contrast:**
 - success;
@@ -205,6 +227,65 @@ With 6 seeds × 360 tasks at 3 masses (about 1,600 eligible trios) and 3 repeats
 For the alternatives:
 - 3 seeds × 3 repeats: standard error about 1.1 pp; S1 power about 0.5.
 - 6 seeds × 2 repeats: about 0.85 pp; S1 power about 0.75.
+
+### C.10 Time-resolved mechanisms (`iros27/scripts/pc_timeseries.py`, frozen)
+
+Every lane records 0.5 s bins of episode time (`--ts 1`). The bins are copied with the lane at every branch, so the bins before the decision are the root's own history.
+
+**Recorded per bin:**
+- each robot's goal-directed force;
+- productive-contact time (pressing with more than 5 N toward the goal);
+- contact switches, counted at every time;
+- corrective yaw torque;
+- presence;
+- object progress and yaw error;
+- per robot pair, contact time and impulse.
+
+**Compared:** for P1, S1 (also hold − stay), S3, T2, S4, S2 and S5, the treated lane is paired with the control of the same repeat.
+
+**Metrics:**
+- incumbents' force;
+- the newcomer's force (the robot that joins, or for a withdrawal the robot that leaves);
+- incumbents' switches;
+- object progress;
+- incumbents' corrective torque;
+- robot-robot contact among the incumbents and with the newcomer.
+
+**Phases after the decision**, defined from the treated lane:
+- immediate re-planning [0, 1) s;
+- helper approach [1 s, the newcomer's first productive contact);
+- sustained pushing [first productive contact, +10 s);
+- a separate "no newcomer contact" group.
+
+For the ghost and withdrawals, fixed windows are used instead: [0, 1), [1, 5), [5, 10) and [10, 20) s. A pre-decision window [−5, 0) s is the balance check.
+
+**Question answered:** whether incumbent degradation starts before robot 4 reaches productive contact. This is read from the incumbent-force difference in the approach phase, among pairs whose newcomer does reach contact. There is also an event-aligned curve, −6 to +6 s around first productive contact.
+
+**Termination:** a bin enters a difference only where both lanes are live. Ended lanes leave the traces; their outcome stays in the success analysis. Active pair counts are reported for every bin. The balanced panel (both lanes live to +10 s) is the sensitivity analysis.
+
+These are estimates with cluster bootstrap CIs, with no test claims.
+
+### C.11 Ghost validation
+
+For each 20 s trio arm (stay, rec, hold, ghost), reported:
+- the share of ghost lanes whose call assignment (pair, robot 3 and robot 4 contacts) equals rec's for the same decision and repeat;
+- the share of calls that change an incumbent's contact;
+- incumbent switches in the window, in total and after the call;
+- coordinator re-plans after the decision;
+- changes to robot 4's planned contact;
+- robot 4's largest displacement from its parking spot, its contact time with other robots, and its force on the object. For the ghost, these must be about 0, 0 and 0.
+
+Re-planning triggered by the missing robot is documented through the ghost's re-plan count and planned-contact changes, and through the time-resolved incumbent switches (§C.10).
+
+### C.12 Robustness and dependence (P1, S1, S2, T1, T2)
+
+- **Breakdowns:** per-seed and per-object estimates with CIs, and leave-one-seed-out estimates. These are descriptive. A sign change when one seed is left out is reported.
+- **Dependence:** the standard error under four clustering levels, with the design effect relative to independent decisions:
+  - decision (no clustering);
+  - placement (frozen);
+  - seed × object;
+  - seed (6 clusters: too few for inference, so shown only as a check).
+- **If the seed-level design effect is materially larger than the placement-level one,** the paper reports the seed-clustered SE next to the frozen interval.
 
 ### C.9 What is not done
 

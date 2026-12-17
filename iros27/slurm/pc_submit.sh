@@ -15,8 +15,8 @@ set -euo pipefail
 cd ~/quadcoop
 STAGE=${1:?stage}
 
-COMMON="--dyn-reps 3 --hold-s 10 --mech-window 10 --rr-force 1 --lane-rng 1 --masses 20,60,100 --film-max 4"
-C1_PLAN="20:k2=stay,rec;20:k3=stay,rec,hold,ghost,wd"   # P1, S1, S3, S3b, S4, S5
+COMMON="--dyn-reps 3 --hold-s 10 --mech-window 10 --recwd-after 10 --rr-force 1 --ts 1 --lane-rng 1 --masses 20,60,100 --film-max 4"
+C1_PLAN="20:k2=stay,rec;20:k3=stay,rec,recwd,hold,ghost,wd"   # P1, S1, S3, S3b, S4, S5, T1, T2
 C2_PLAN="30:k4=stay,wd"                                  # S2
 SW_PLAN="20:k3=stay,rec,hold,sw0,sw05,sw2,sw4"          # stop_weight x 0, 0.5, (1 = rec), 2, 4, and the hard hold
 
