@@ -1,0 +1,4 @@
+policy,arm,decisions,success_pct,total_robot_s,robot_s_after_decision,lanes_ended_before_30s_pct,lanes_withdrawn_at_30s_pct,call_infeasible_pct
+remain at three,stay,279,59.3,145.4,93.4,23.7,,
+recruit and retain four,rec,279,51.0,173.0,121.0,21.9,,26.5
+"recruit four, withdraw at 30 s if still eligible",recwd,279,57.1,152.2,100.2,22.9,57.3,26.5

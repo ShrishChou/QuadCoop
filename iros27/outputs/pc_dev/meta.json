@@ -1,0 +1,12 @@
+{
+ "runs": [
+  "qc-pc-dev-s1001-c1",
+  "qc-pc-dev-s1001-c2",
+  "qc-pc-dev-s1002-c1",
+  "qc-pc-dev-s1002-c2",
+  "qc-pc-dev-s1003-c1",
+  "qc-pc-dev-s1003-c2"
+ ],
+ "B": 10000,
+ "seed": 20261217
+}

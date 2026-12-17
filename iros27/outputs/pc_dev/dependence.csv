@@ -1,0 +1,21 @@
+id,cluster_level,clusters,se_pp,design_effect
+P1,decision (none),279,1.84,1.0
+P1,placement (frozen),111,1.87,1.04
+P1,seed x object,30,1.83,0.99
+P1,seed,3,1.99,1.17
+S1,decision (none),279,2.18,1.0
+S1,placement (frozen),111,2.18,1.0
+S1,seed x object,30,2.31,1.12
+S1,seed,3,4.68,4.62
+S2,decision (none),162,2.5,1.0
+S2,placement (frozen),86,2.44,0.96
+S2,seed x object,25,2.34,0.88
+S2,seed,3,1.7,0.46
+T1,decision (none),279,1.51,1.0
+T1,placement (frozen),111,1.64,1.19
+T1,seed x object,30,1.26,0.7
+T1,seed,3,2.83,3.53
+T2,decision (none),279,1.6,1.0
+T2,placement (frozen),111,1.46,0.84
+T2,seed x object,30,1.29,0.66
+T2,seed,3,0.9,0.32

@@ -121,7 +121,6 @@ def main() -> int:
     rng = np.random.default_rng(SEED)
     L, TS, names, bin_s = load(a.runs)
     nb_pre, nb_post = int(round(PRE / bin_s)), int(round(POST / bin_s))
-    rel = np.arange(-nb_pre, nb_post) * bin_s
     L["elig"] = (pd.to_numeric(L.x_done, errors="coerce") == 0) & (
         pd.to_numeric(L.x_k, errors="coerce") >= L.dec_root.map({"k2": 2, "k3": 3, "k4": 4}))
     curves, phases, events, counts = [], [], [], []
@@ -134,7 +133,9 @@ def main() -> int:
         Rl = sel[sel.dec_action == ref].set_index(["decision", "dec_rep"])
         kk = Tl.index.intersection(Rl.index)
         b0 = int(round(t_ / bin_s))
-        win = slice(b0 - nb_pre, b0 + nb_post)
+        w0, w1 = max(b0 - nb_pre, 0), min(b0 + nb_post, TS.shape[1])  # clipped to the recorded horizon
+        win = slice(w0, w1)
+        rel_ = (np.arange(w0, w1) - b0) * bin_s
         XT = per_bin(TS[Tl.loc[kk, "ts_idx"].values][:, win], names, inc, new)
         XR = per_bin(TS[Rl.loc[kk, "ts_idx"].values][:, win], names, inc, new)
         both = XT["live"] & XR["live"]
@@ -144,16 +145,16 @@ def main() -> int:
         for m in METRICS:
             D = np.where(both, np.nan_to_num(XT[m]) - np.nan_to_num(XR[m]), np.nan)
             Dd = pd.DataFrame(D).groupby(dec).mean()
-            for b_, r_ in enumerate(rel):
+            for b_, r_ in enumerate(rel_):
                 curves.append({"id": cid, "metric": m, "t_rel_s": r_, "diff": round(float(np.nanmean(Dd[b_])), 4),
                                "treated": round(float(np.nanmean(np.where(both[:, b_], XT[m][:, b_], np.nan))), 4),
                                "control": round(float(np.nanmean(np.where(both[:, b_], XR[m][:, b_], np.nan))), 4),
                                "active_pairs": int(both[:, b_].sum())})
-        for b_, r_ in enumerate(rel):
+        for b_, r_ in enumerate(rel_):
             counts.append({"id": cid, "t_rel_s": r_, "pairs": len(kk), "treated_live": int(XT["live"][:, b_].sum()),
                            "control_live": int(XR["live"][:, b_].sum()), "both_live": int(both[:, b_].sum())})
         # phases
-        post0 = nb_pre
+        post0 = b0 - w0
         first = np.full(len(kk), np.nan)
         pn = XT["prod_new"][:, post0:]
         has = pn.any(1)

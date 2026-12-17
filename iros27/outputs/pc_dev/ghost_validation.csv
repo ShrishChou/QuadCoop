@@ -1,0 +1,5 @@
+arm,lanes,call_identical_to_rec_pct,incumbent_assignment_changed_at_call_pct,incumbent_switches_window_mean,incumbent_switches_after_call_mean,replans_after_decision_mean,robot4_planned_contact_changes_mean,robot4_max_displacement_m,robot4_rr_contact_s_total,lanes_excluded_no_call_columns,robot4_object_force_mean_N
+stay,837,,0.0,3.38,3.38,37.6,0.0,0.0,0.0,0,0.0
+rec,837,,67.0,5.04,3.68,43.0,2.83,48.601,5081.04,0,13.4
+hold,837,,0.0,1.02,1.02,95.1,2.16,48.601,3757.22,0,6.28
+ghost,837,100.0,67.0,5.11,3.75,43.1,2.32,0.0,0.0,0,0.0

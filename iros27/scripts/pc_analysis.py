@@ -425,12 +425,13 @@ def main() -> int:
 
     # replay noise and restore check
     nrows = []
-    roots = df[df.dec_action == "root"].set_index(["decision", "arm"]).succ
+    roots = df[df.dec_action == "root"].set_index(["run", "decision", "arm"]).succ  # each tree has its own roots
     for (t_, root), g in E[E.dec_action == "stay"].groupby(["dec_t", "dec_root"]):
         P = g.pivot_table(index="decision", columns="dec_rep", values="succ")
         reps = list(P.columns)
         dis = [np.mean(P[x] != P[y]) for i_, x in enumerate(reps) for y in reps[i_ + 1:]]
-        rt = np.array([roots.get((d_, root), np.nan) for d_ in P.index], float)
+        run_of = g.groupby("decision").run.first()
+        rt = np.array([roots.get((run_of[d_], d_, root), np.nan) for d_ in P.index], float)
         est, lo, hi, _, _ = boot(P.mean(1).values - rt, clus_of[P.index], rng)
         nrows.append({"dec_t": t_, "root": root, "n": len(P), "reps": len(reps),
                       "stay_stay_disagree_pct": round(100 * float(np.mean(dis)), 1) if dis else "",

@@ -1,0 +1,15 @@
+id,alpha,effect,effect_pp,se_dev_pp,clusters_dev,se_conf_pp,clusters_conf,power
+P1,alpha 0.05,dev estimate,8.24,1.87,111,0.77,666,1.0
+P1,alpha 0.05,half the dev estimate,4.12,1.87,111,0.77,666,1.0
+S1,alpha 0.05,dev estimate,2.27,2.18,111,0.89,666,0.721
+S1,alpha 0.05,half the dev estimate,1.14,2.18,111,0.89,666,0.247
+S1,Holm worst case 0.025,dev estimate,2.27,2.18,111,0.89,666,0.62
+S1,Holm worst case 0.025,half the dev estimate,1.14,2.18,111,0.89,666,0.167
+S2,alpha 0.05,dev estimate,7.61,2.44,86,1.0,516,1.0
+S2,alpha 0.05,half the dev estimate,3.81,2.44,86,1.0,516,0.968
+S2,Holm worst case 0.025,dev estimate,7.61,2.44,86,1.0,516,1.0
+S2,Holm worst case 0.025,half the dev estimate,3.81,2.44,86,1.0,516,0.942
+T1,alpha 0.05,dev estimate,2.15,1.64,111,0.67,666,0.893
+T1,alpha 0.05,half the dev estimate,1.08,1.64,111,0.67,666,0.36
+T2,alpha 0.05,dev estimate,6.09,1.46,111,0.6,666,1.0
+T2,alpha 0.05,half the dev estimate,3.05,1.46,111,0.6,666,0.999
