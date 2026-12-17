@@ -257,6 +257,34 @@ H1 is run only after §C has finished, if GPU time allows before the submission 
 
 A secondary or supporting result is never relabelled as primary.
 
+## H. Compute
+
+**Calibration.**
+- The 30 s team-composition run took 1.72 L40S GPU-h for 760 lanes × 3 masses over an 80 s horizon, about 0.0023 GPU-h per lane.
+- One lane is one task × one arm or root, over the 3 masses.
+- Jobs are kept at ≤ 1,080 lanes: 1,840 lanes ran out of memory.
+- The development runs (§E) will refine the estimate before the freeze.
+- At most 2 QuadCoop GPUs run concurrently; the world-model allocation is untouched.
+
+| block | lanes per task | tasks per seed | jobs per seed | GPU-h per seed | total GPU-h | wall at 2 GPUs |
+|---|---|---|---|---|---|---|
+| **§C main, 6 seeds × 3 repeats (proposed)** | C1 24 + C2 9 | 120 | 3 shards + 1 | 8.9 | **54** | about 27 h |
+| §C main, 3 seeds × 3 repeats | 24 + 9 | 120 | 4 | 8.9 | 27 | about 14 h |
+| §C main, 6 seeds × 2 repeats | 17 + 7 | 120 | 2 shards + 1 | 6.5 | 39 | about 20 h |
+| §C.7 noise-on robustness (2 seeds) | 12 + 9 | 40 | 2 | 1.9 | 4 | about 2 h |
+| §D H1 dispatch (6 seeds, secondary) | tree23 | 600 (5 masses) | 1 | about 2 | about 12 | about 6 h |
+| §E.1 development replication | 24 + 9 | 40 | 2 | 3.0 | 9 (submitted) | — |
+| §E.2 high-repeat audit | 19 | 40 | 1 | 1.7 | 1.7 (submitted) | — |
+| §E.3 stop-weight sweep | 24 | 40 | 1 | 2.2 | 6.5 (submitted) | — |
+
+**Totals:**
+- Confirmation as proposed (§C main + §C.7 + §D): about 70 GPU-h, about 35 h wall.
+- Without H1: about 58 GPU-h, about 29 h.
+
+**Intervention B (ghost)** is already built into the C1 tree: 3 lanes per task, about 1 GPU-h per seed. It is included in the totals.
+
+**A stop-weight sweep on the confirmation seeds** would add about 2.2 GPU-h per seed with one placement, or 6.5 with three. It is not planned; the January option.
+
 ## G. Freeze checklist
 
 - [ ] E.1 development replication run and analysed with the frozen script (`outputs/pc_dev/`).
