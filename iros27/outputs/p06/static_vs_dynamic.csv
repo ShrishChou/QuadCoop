@@ -1,0 +1,105 @@
+metric,cost,predictor,payoff,call_rate_pct,success_pct,rescues,disruptions,vs_strong_static_pp,ci_lo,ci_hi,placebo_vs_strong_static_pp,placebo_lo,placebo_hi,note
+payoff (calibrated rule),0.0,mass only,0.6523,100.0,65.23,605,208,0.089,-0.473,0.648,0.177,-0.297,0.657,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.0,mass + object,0.64876,88.4,64.88,563,178,-0.266,-0.706,0.176,-0.236,-0.59,0.117,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.0,strong static,0.65142,83.59,65.14,556,162,0.0,0.0,0.0,0.0,0.0,0.0,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.0,stall rule,0.6523,100.0,65.23,605,208,0.089,-0.473,0.648,0.177,-0.297,0.657,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.0,dynamic only,0.6523,97.99,65.23,599,202,0.089,-0.471,0.65,0.207,-0.292,0.709,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.0,v1 frozen,0.65555,89.29,65.55,572,164,0.413,-0.206,1.024,0.059,-0.441,0.558,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.0,static + motion,0.65201,83.0,65.2,554,158,0.059,-0.294,0.412,0.118,-0.177,0.413,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.0,static + dynamic,0.65201,82.97,65.2,554,158,0.059,-0.267,0.41,0.118,-0.176,0.387,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.05,mass only,0.6023,100.0,65.23,605,208,-0.618,-1.387,0.132,0.531,-0.089,1.185,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.05,mass + object,0.60692,68.92,64.14,507,147,-0.156,-0.763,0.437,0.089,-0.384,0.564,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.05,strong static,0.60849,65.2,64.11,494,135,0.0,0.0,0.0,0.0,0.0,0.0,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.05,stall rule,0.60186,89.08,64.64,569,192,-0.663,-1.494,0.157,0.472,-0.207,1.179,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.05,dynamic only,0.60334,80.22,64.34,542,175,-0.515,-1.364,0.336,0.62,-0.059,1.323,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.05,v1 frozen,0.61553,65.29,64.82,506,123,0.704,-0.01,1.43,-0.059,-0.734,0.59,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.05,static + motion,0.61203,62.84,64.34,493,126,0.354,-0.002,0.718,-0.059,-0.384,0.265,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.05,static + dynamic,0.61203,62.84,64.34,494,127,0.354,-0.01,0.726,0.03,-0.295,0.354,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.1,mass only,0.56969,79.96,64.96,515,127,-0.835,-1.766,0.083,0.679,-0.148,1.504,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.1,mass + object,0.57063,50.38,62.1,400,109,-0.741,-1.457,-0.032,0.118,-0.414,0.652,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.1,strong static,0.57804,49.17,62.72,415,103,0.0,0.0,0.0,0.0,0.0,0.0,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.1,stall rule,0.5639,57.41,62.13,405,113,-1.414,-2.504,-0.311,0.236,-0.677,1.132,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.1,dynamic only,0.56674,49.26,61.6,390,116,-1.13,-2.19,-0.044,0.177,-0.683,1.035,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.1,v1 frozen,0.58568,43.89,62.96,410,90,0.764,-0.098,1.631,0.325,-0.354,1.001,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.1,static + motion,0.58046,46.46,62.69,418,107,0.242,-0.281,0.754,0.089,-0.354,0.529,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.1,static + dynamic,0.58185,45.96,62.78,420,106,0.381,-0.155,0.904,0.148,-0.269,0.587,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.2,mass only,0.53512,0.0,53.51,0,0,-0.998,-1.808,-0.2,0.03,-0.617,0.677,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.2,mass + object,0.54734,18.24,58.38,199,34,0.224,-0.409,0.863,-0.089,-0.596,0.418,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.2,strong static,0.5451,21.72,58.85,219,38,0.0,0.0,0.0,0.0,0.0,0.0,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.2,stall rule,0.53501,0.06,53.51,0,0,-1.009,-1.82,-0.214,0.03,-0.617,0.677,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.2,dynamic only,0.53642,12.34,56.11,125,37,-0.868,-1.767,0.041,-0.118,-0.828,0.589,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.2,v1 frozen,0.55118,18.39,58.8,216,37,0.608,-0.183,1.391,-0.118,-0.791,0.533,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.2,static + motion,0.54357,21.31,58.62,224,51,-0.153,-0.731,0.418,-0.207,-0.709,0.297,"placebo = success part only, sham in place of recruit"
+payoff (calibrated rule),0.2,static + dynamic,0.54398,21.1,58.62,222,49,-0.112,-0.678,0.459,-0.148,-0.649,0.355,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.0,mass only,0.6523,100.0,65.23,605,208,-0.089,-0.553,0.359,0.295,-0.118,0.709,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.0,mass + object,0.65348,98.02,65.35,603,202,0.03,-0.387,0.471,0.384,0.0,0.768,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.0,strong static,0.65319,89.29,65.32,574,174,0.0,0.0,0.0,0.0,0.0,0.0,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.0,stall rule,0.6523,100.0,65.23,605,208,-0.089,-0.553,0.359,0.295,-0.118,0.709,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.0,dynamic only,0.65142,99.23,65.14,601,207,-0.177,-0.65,0.296,0.295,-0.119,0.712,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.0,v1 frozen,0.65171,98.38,65.17,600,205,-0.148,-0.591,0.295,0.354,-0.059,0.767,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.0,static + motion,0.65437,94.69,65.44,590,186,0.118,-0.177,0.414,0.413,0.147,0.707,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.0,static + dynamic,0.65348,91.47,65.35,578,177,0.03,-0.237,0.295,0.207,-0.03,0.444,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.05,mass only,0.60967,79.96,64.96,515,127,0.139,-0.737,0.999,0.561,-0.208,1.378,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.05,mass + object,0.61036,64.99,64.29,497,132,0.208,-0.368,0.787,0.059,-0.357,0.473,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.05,strong static,0.60828,60.89,63.87,474,123,0.0,0.0,0.0,0.0,0.0,0.0,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.05,stall rule,0.60186,89.08,64.64,569,192,-0.642,-1.512,0.25,0.472,-0.266,1.235,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.05,dynamic only,0.60376,96.49,65.2,596,200,-0.452,-1.264,0.364,0.62,-0.088,1.335,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.05,v1 frozen,0.61235,82.26,65.35,554,153,0.407,-0.323,1.132,0.354,-0.325,1.033,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.05,static + motion,0.6081,52.98,63.46,455,118,-0.018,-0.437,0.397,-0.089,-0.45,0.292,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.05,static + dynamic,0.60959,53.54,63.64,462,119,0.131,-0.26,0.525,-0.03,-0.383,0.325,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.1,mass only,0.57887,59.86,63.87,437,86,-0.133,-1.105,0.846,0.531,-0.324,1.395,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.1,mass + object,0.56851,24.47,59.3,241,45,-1.169,-2.116,-0.229,-0.177,-0.856,0.5,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.1,strong static,0.58019,52.04,63.22,438,109,0.0,0.0,0.0,0.0,0.0,0.0,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.1,stall rule,0.5639,57.41,62.13,405,113,-1.629,-2.732,-0.527,0.118,-0.796,1.008,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.1,dynamic only,0.5678,50.27,61.81,398,117,-1.24,-2.263,-0.179,0.118,-0.736,0.97,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.1,v1 frozen,0.58501,49.0,63.4,436,101,0.481,-0.365,1.315,0.059,-0.648,0.759,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.1,static + motion,0.58194,51.77,63.37,449,115,0.174,-0.297,0.651,-0.148,-0.531,0.209,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.1,static + dynamic,0.58309,50.03,63.31,444,112,0.289,-0.175,0.753,0.059,-0.325,0.443,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.2,mass only,0.54238,19.98,58.23,191,31,-0.295,-1.147,0.544,0.207,-0.41,0.802,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.2,mass + object,0.54723,20.37,58.8,215,36,0.189,-0.393,0.767,-0.118,-0.645,0.388,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.2,strong static,0.54534,10.09,56.55,120,17,0.0,0.0,0.0,0.0,0.0,0.0,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.2,stall rule,0.53501,0.06,53.51,0,0,-1.033,-1.675,-0.41,0.0,-0.502,0.477,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.2,dynamic only,0.53684,8.0,55.28,83,23,-0.85,-1.588,-0.118,-0.059,-0.68,0.561,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.2,v1 frozen,0.54368,7.97,55.96,103,20,-0.165,-0.804,0.462,-0.118,-0.643,0.412,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.2,static + motion,0.54492,17.98,58.09,196,41,-0.041,-0.642,0.567,-0.03,-0.506,0.47,"placebo = success part only, sham in place of recruit"
+payoff (dev-tuned rule),0.2,static + dynamic,0.54504,29.57,60.42,302,68,-0.03,-0.911,0.846,-0.413,-1.092,0.265,"placebo = success part only, sham in place of recruit"
+equal budget: net deliveries per 100 decisions,top 10%,mass only,2.302,10.0,,,,-0.738,-1.476,0.03,0.236,-0.357,0.741,
+equal budget: net deliveries per 100 decisions,top 10%,mass + object,3.011,10.0,,,,-0.03,-0.44,0.442,0.207,-0.326,0.532,
+equal budget: net deliveries per 100 decisions,top 10%,strong static,3.04,10.0,,,,0.0,0.0,0.0,0.0,0.0,0.0,
+equal budget: net deliveries per 100 decisions,top 10%,stall rule,1.446,10.0,,,,-1.594,-2.341,-0.939,0.207,-0.414,0.645,
+equal budget: net deliveries per 100 decisions,top 10%,dynamic only,2.125,10.0,,,,-0.915,-1.744,-0.176,-0.148,-0.827,0.416,
+equal budget: net deliveries per 100 decisions,top 10%,v1 frozen,2.893,10.0,,,,-0.148,-0.741,0.531,-0.059,-0.619,0.443,
+equal budget: net deliveries per 100 decisions,top 10%,static + motion,3.07,10.0,,,,0.03,-0.385,0.503,-0.03,-0.56,0.266,
+equal budget: net deliveries per 100 decisions,top 10%,static + dynamic,3.247,10.0,,,,0.207,-0.298,0.589,-0.059,-0.587,0.236,
+equal budget: net deliveries per 100 decisions,top 25%,mass only,5.519,25.0,,,,-0.413,-1.334,0.586,0.295,-0.442,0.975,
+equal budget: net deliveries per 100 decisions,top 25%,mass + object,5.874,25.0,,,,-0.059,-0.649,0.619,-0.148,-0.736,0.326,
+equal budget: net deliveries per 100 decisions,top 25%,strong static,5.933,25.0,,,,0.0,0.0,0.0,0.0,0.0,0.0,
+equal budget: net deliveries per 100 decisions,top 25%,stall rule,4.693,25.0,,,,-1.24,-2.204,-0.237,0.384,-0.384,1.125,
+equal budget: net deliveries per 100 decisions,top 25%,dynamic only,4.575,25.0,,,,-1.358,-2.362,-0.296,0.03,-0.856,0.851,
+equal budget: net deliveries per 100 decisions,top 25%,v1 frozen,6.434,25.0,,,,0.502,-0.292,1.417,0.089,-0.62,0.739,
+equal budget: net deliveries per 100 decisions,top 25%,static + motion,6.021,25.0,,,,0.089,-0.501,0.824,-0.207,-0.737,0.296,
+equal budget: net deliveries per 100 decisions,top 25%,static + dynamic,5.992,25.0,,,,0.059,-0.559,0.824,-0.266,-0.854,0.237,
+equal budget: net deliveries per 100 decisions,top 50%,mass only,9.357,50.0,,,,0.059,-1.07,1.006,1.004,0.088,1.857,
+equal budget: net deliveries per 100 decisions,top 50%,mass + object,8.589,50.0,,,,-0.708,-1.48,-0.029,0.118,-0.47,0.624,
+equal budget: net deliveries per 100 decisions,top 50%,strong static,9.298,50.0,,,,0.0,0.0,0.0,0.0,0.0,0.0,
+equal budget: net deliveries per 100 decisions,top 50%,stall rule,8.264,50.0,,,,-1.033,-2.155,0.089,0.649,-0.323,1.514,
+equal budget: net deliveries per 100 decisions,top 50%,dynamic only,8.205,50.0,,,,-1.092,-2.203,-0.059,0.177,-0.706,1.032,
+equal budget: net deliveries per 100 decisions,top 50%,v1 frozen,9.976,50.0,,,,0.679,-0.208,1.506,0.03,-0.648,0.797,
+equal budget: net deliveries per 100 decisions,top 50%,static + motion,9.711,50.0,,,,0.413,-0.208,0.862,0.059,-0.44,0.473,
+equal budget: net deliveries per 100 decisions,top 50%,static + dynamic,9.77,50.0,,,,0.472,-0.12,0.945,0.118,-0.326,0.503,
+equal budget: net deliveries per 100 decisions,top 75%,mass only,11.157,75.0,,,,-0.177,-0.998,0.709,0.207,-0.59,1.0,
+equal budget: net deliveries per 100 decisions,top 75%,mass + object,10.95,75.0,,,,-0.384,-0.884,0.178,-0.118,-0.533,0.354,
+equal budget: net deliveries per 100 decisions,top 75%,strong static,11.334,75.0,,,,0.0,0.0,0.0,0.0,0.0,0.0,
+equal budget: net deliveries per 100 decisions,top 75%,stall rule,10.094,75.0,,,,-1.24,-2.105,-0.294,0.118,-0.563,0.911,
+equal budget: net deliveries per 100 decisions,top 75%,dynamic only,10.094,75.0,,,,-1.24,-2.051,-0.384,0.089,-0.615,0.828,
+equal budget: net deliveries per 100 decisions,top 75%,v1 frozen,11.747,75.0,,,,0.413,-0.241,1.091,0.059,-0.535,0.682,
+equal budget: net deliveries per 100 decisions,top 75%,static + motion,11.364,75.0,,,,0.03,-0.439,0.415,0.118,-0.265,0.38,
+equal budget: net deliveries per 100 decisions,top 75%,static + dynamic,11.423,75.0,,,,0.089,-0.383,0.475,0.059,-0.324,0.354,
+within-mass top-half minus bottom-half recruit gain (pp),,mass only,nan,,,,,nan,nan,nan,nan,nan,nan,"own CI in ci_lo/ci_hi; difference vs strong static CI [nan, nan]; placebo = own gap with sham"
+within-mass top-half minus bottom-half recruit gain (pp),,mass + object,9.062,,,,,-1.816,5.145,12.181,-1.055,-3.512,1.677,"own CI in ci_lo/ci_hi; difference vs strong static CI [-5.84, 0.50]; placebo = own gap with sham"
+within-mass top-half minus bottom-half recruit gain (pp),,strong static,10.879,,,,,0,8.124,14.513,-1.191,-3.549,1.495,"own CI in ci_lo/ci_hi; difference vs strong static CI [0.00, 0.00]; placebo = own gap with sham"
+within-mass top-half minus bottom-half recruit gain (pp),,stall rule,0.876,,,,,-10.003,-1.862,4.687,0.239,-2.451,2.877,"own CI in ci_lo/ci_hi; difference vs strong static CI [-14.48, -5.33]; placebo = own gap with sham"
+within-mass top-half minus bottom-half recruit gain (pp),,dynamic only,6.859,,,,,-4.019,3.874,10.261,-1.423,-3.872,1.512,"own CI in ci_lo/ci_hi; difference vs strong static CI [-8.48, -0.04]; placebo = own gap with sham"
+within-mass top-half minus bottom-half recruit gain (pp),,v1 frozen,11.931,,,,,1.052,8.904,15.237,-0.48,-3.188,2.063,"own CI in ci_lo/ci_hi; difference vs strong static CI [-2.82, 4.27]; placebo = own gap with sham"
+within-mass top-half minus bottom-half recruit gain (pp),,static + motion,12.53,,,,,1.651,9.457,15.676,-1.069,-3.787,1.465,"own CI in ci_lo/ci_hi; difference vs strong static CI [-0.72, 3.16]; placebo = own gap with sham"
+within-mass top-half minus bottom-half recruit gain (pp),,static + dynamic,13.476,,,,,2.597,10.265,16.597,-0.951,-3.664,1.586,"own CI in ci_lo/ci_hi; difference vs strong static CI [0.04, 4.02]; placebo = own gap with sham"

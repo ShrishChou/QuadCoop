@@ -1,0 +1,67 @@
+seeds,dim,level,decisions,rescue,disruption,both_succeed,both_fail,stay_vs_sham_disagree,baseline_success_pct,recruit_gain_pp
+train,mass,all,1687,298,110,798,481,245,53.82,11.14
+train,mass,20 kg,329,62,23,234,10,70,78.12,11.85
+train,mass,40 kg,343,58,23,244,18,65,77.84,10.2
+train,mass,60 kg,340,51,39,208,42,60,72.65,3.53
+train,mass,80 kg,342,82,21,84,155,45,30.7,17.84
+train,mass,100 kg,333,45,4,28,256,5,9.61,12.31
+train,goal,all,1687,298,110,798,481,245,53.82,11.14
+train,goal,B_left,427,72,30,203,122,63,54.57,9.84
+train,goal,A_straight,403,88,24,210,81,65,58.06,15.88
+train,goal,D_far_turn,436,73,34,177,152,67,48.39,8.94
+train,goal,C_backright,421,65,22,208,126,50,54.63,10.21
+train,shape,all,1687,298,110,798,481,245,53.82,11.14
+train,shape,arch,175,22,13,83,57,19,54.86,5.14
+train,shape,cube,165,19,8,91,47,15,60.0,6.67
+train,shape,long,170,20,15,79,56,22,55.29,2.94
+train,shape,plus,172,58,7,74,33,33,47.09,29.65
+train,shape,sphere,151,10,3,130,8,5,88.08,4.64
+train,shape,l_shape,176,28,10,80,58,31,51.14,10.23
+train,shape,t_shape,178,40,12,81,45,35,52.25,15.73
+train,shape,cylinder,155,19,15,29,92,20,28.39,2.58
+train,shape,dumbbell,170,47,9,79,35,37,51.76,22.35
+train,shape,u_channel,175,35,18,72,50,28,51.43,9.71
+dev,mass,all,1120,196,74,529,321,142,53.84,10.89
+dev,mass,20 kg,217,41,18,147,11,44,76.04,10.6
+dev,mass,40 kg,229,32,20,162,15,36,79.48,5.24
+dev,mass,60 kg,222,32,25,142,23,39,75.23,3.15
+dev,mass,80 kg,230,65,6,58,101,20,27.83,25.65
+dev,mass,100 kg,222,26,5,20,171,3,11.26,9.46
+dev,goal,all,1120,196,74,529,321,142,53.84,10.89
+dev,goal,B_left,288,44,18,131,95,32,51.74,9.03
+dev,goal,A_straight,266,49,18,146,53,35,61.65,11.65
+dev,goal,D_far_turn,286,47,16,118,105,46,46.85,10.84
+dev,goal,C_backright,280,56,22,134,68,29,55.71,12.14
+dev,shape,all,1120,196,74,529,321,142,53.84,10.89
+dev,shape,arch,117,13,6,57,41,13,53.85,5.98
+dev,shape,cube,113,17,1,60,35,9,53.98,14.16
+dev,shape,long,115,16,7,57,35,11,55.65,7.83
+dev,shape,plus,115,35,6,49,25,20,47.83,25.22
+dev,shape,sphere,94,3,8,78,5,2,91.49,-5.32
+dev,shape,l_shape,115,19,10,52,34,14,53.91,7.83
+dev,shape,t_shape,120,30,9,56,25,24,54.17,17.5
+dev,shape,cylinder,105,18,10,17,60,12,25.71,7.62
+dev,shape,dumbbell,114,25,7,51,31,19,50.88,15.79
+dev,shape,u_channel,112,20,10,52,30,18,55.36,8.93
+confirm,mass,all,3388,605,208,1605,970,502,53.51,11.72
+confirm,mass,20 kg,670,133,51,450,36,170,74.78,12.24
+confirm,mass,40 kg,681,78,41,516,46,115,81.79,5.43
+confirm,mass,60 kg,679,90,81,425,83,131,74.52,1.33
+confirm,mass,80 kg,677,191,31,159,296,75,28.06,23.63
+confirm,mass,100 kg,681,113,4,55,509,11,8.66,16.01
+confirm,goal,all,3388,605,208,1605,970,502,53.51,11.72
+confirm,goal,B_left,862,149,54,415,244,109,54.41,11.02
+confirm,goal,A_straight,817,176,42,440,159,126,59.0,16.4
+confirm,goal,D_far_turn,867,129,67,350,321,156,48.1,7.15
+confirm,goal,C_backright,842,151,45,400,246,111,52.85,12.59
+confirm,shape,all,3388,605,208,1605,970,502,53.51,11.72
+confirm,shape,arch,354,50,16,184,104,48,56.5,9.6
+confirm,shape,cube,343,57,18,172,96,43,55.39,11.37
+confirm,shape,long,343,39,21,172,111,46,56.27,5.25
+confirm,shape,plus,340,98,21,145,76,80,48.82,22.65
+confirm,shape,sphere,296,26,14,243,13,12,86.82,4.05
+confirm,shape,l_shape,349,54,23,152,120,53,50.14,8.88
+confirm,shape,t_shape,351,74,18,172,87,77,54.13,15.95
+confirm,shape,cylinder,320,40,24,73,183,26,30.31,5.0
+confirm,shape,dumbbell,340,106,28,126,80,72,45.29,22.94
+confirm,shape,u_channel,352,61,25,166,100,45,54.26,10.23

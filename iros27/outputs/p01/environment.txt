@@ -1,0 +1,18 @@
+/home/shrishc/quadcoop/.venv/lib64/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+python 3.12.16
+mujoco 3.10.0
+mujoco_warp 3.10.0.1
+warp 1.20.1
+torch 2.15.0+cu132 cuda 13.2
+mjlab 1.5.0
+mjlab @ git+https://github.com/mujocolab/mjlab.git@c0e0648d21324aaf922467bfa67782ed877d8c19
+mujoco==3.10.0
+mujoco-core==4.1.0
+mujoco-warp==3.10.0.1
+rsl-rl-lib==5.4.0
+torch==2.15.0
+torchrunx==0.4.0
+torchvision==0.29.2
+warp-lang==1.20.1
+git: b5831e05867069ed3a5d429578c49c4ce98ef8a6 (+ uncommitted iros27 changes)

@@ -1,0 +1,54 @@
+{
+ "mass only": {
+  "C": 0.01,
+  "n_features": 6,
+  "dev_payoff_c0.1": 0.56089,
+  "test_logloss_stay": 0.5092,
+  "test_logloss_recruit": 0.5159
+ },
+ "mass + object": {
+  "C": 0.01,
+  "n_features": 66,
+  "dev_payoff_c0.1": 0.57964,
+  "test_logloss_stay": 0.445,
+  "test_logloss_recruit": 0.4554
+ },
+ "strong static": {
+  "C": 0.01,
+  "n_features": 135,
+  "dev_payoff_c0.1": 0.5842,
+  "test_logloss_stay": 0.427,
+  "test_logloss_recruit": 0.4201
+ },
+ "dynamic only": {
+  "C": 0.1,
+  "n_features": 15,
+  "dev_payoff_c0.1": 0.55884,
+  "test_logloss_stay": 0.4581,
+  "test_logloss_recruit": 0.4589
+ },
+ "static + motion": {
+  "C": 0.01,
+  "n_features": 147,
+  "dev_payoff_c0.1": 0.58482,
+  "test_logloss_stay": 0.3976,
+  "test_logloss_recruit": 0.4029
+ },
+ "static + dynamic": {
+  "C": 0.01,
+  "n_features": 150,
+  "dev_payoff_c0.1": 0.58795,
+  "test_logloss_stay": 0.3933,
+  "test_logloss_recruit": 0.3964
+ },
+ "v1 frozen": {
+  "C": "frozen (l2 10)",
+  "n_features": 31,
+  "test_logloss_stay": 0.3915,
+  "test_logloss_recruit": 0.4108
+ },
+ "stall rule": {
+  "statistic": "rho",
+  "n_features": 1
+ }
+}

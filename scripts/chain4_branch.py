@@ -47,6 +47,7 @@ import csv
 import gc
 import json
 import math
+import re
 import os
 import random
 import sys
@@ -102,6 +103,15 @@ def main() -> int:
     ap.add_argument("--probe-at", type=float, default=0.0, help="probe step time (s); 0 = t2. --probe may list several "
                     "comma-separated src:dst pairs")
     ap.add_argument("--dyn-reps", type=int, default=2, help="--dyn: restored repeats per action (stay repeats = matched control)")
+    ap.add_argument("--dyn-plan", default="", help="--dyn arms, explicit: 'T:root=act,act;...' (e.g. "
+                    "'20:k2=stay,rec;20:k3=stay,rec,hold,ghost,wd;30:k4=stay,wd'); overrides --dyn and --dyn-instant. "
+                    "Actions: stay, rec (next robot joins), hold (k3: robot 4 joins with the incumbents' contacts held "
+                    "--hold-s s), ghost (k3, intervention B: the team re-plans for robot 4, which never comes), wd "
+                    "(newest robot walks out), inst (newest robot removed at once)")
+    ap.add_argument("--rr-force", type=int, default=0, help="1: robot-robot contact sensors also report the net force, "
+                    "for per-robot contact time and impulse (read-only; v1 default 0)")
+    ap.add_argument("--shard", default="0/1", help="i/k: keep tasks whose index (over objects x goals x placements) is i mod k")
+    ap.add_argument("--only-rep", type=int, default=-1, help=">= 0: keep only this placement index (jitter still drawn for all)")
     ap.add_argument("--dyn-instant", type=int, default=1, help="--dyn: add one instantaneous-removal lane per removal")
     ap.add_argument("--mech-window", type=float, default=10.0, help="common post-decision window (s) for mechanism metrics (robot 4 arrives 3-6 s after the call)")
     ap.add_argument("--region", type=float, default=0.5, help="near-goal region (position error, m) for t_region")
@@ -131,9 +141,26 @@ def main() -> int:
     HOLD = a.hold_s > 0
     assert not (HOLD and (WD or a.place)), "--hold-s is its own tree"
     DYN = sorted(float(x) for x in a.dyn.split(",") if x.strip())
-    assert not (DYN and (HOLD or WD or a.place)), "--dyn is its own tree"
+    SW_SCALE = {"sw0": 0.0, "sw05": 0.5, "sw2": 2.0, "sw4": 4.0}  # k3 -> 4 recruitment with stop_weight x scale
+    PLAN_ = {}  # (decision time, root) -> actions
+    for it_ in (x for x in a.dyn_plan.split(";") if x.strip()):
+        tt_, rest_ = it_.split(":")
+        root_, acts_ = rest_.split("=")
+        PLAN_[(float(tt_), root_.strip())] = tuple(x.strip() for x in acts_.split(",") if x.strip())
+    if PLAN_:
+        DYN = sorted({k_[0] for k_ in PLAN_})
+    assert not (DYN and (WD or a.place)), "--dyn is its own tree"
+    assert not (DYN and HOLD and not PLAN_), "--dyn with --hold-s needs a --dyn-plan with hold arms"
+    HOLD_TREE = HOLD and not DYN
     DYN_ARMS = {}  # (decision time, root) -> {arm: (action, repeat)}
-    for dt_ in DYN:
+    for (dt_, root_), acts_ in PLAN_.items():
+        assert root_ in ("k2", "k3", "k4") and (root_ != "k4" or dt_ > a.t2 + 1e-6), (dt_, root_)
+        for x_ in acts_:
+            assert x_ in {"k2": ("stay", "rec"), "k3": ("stay", "rec", "hold", "ghost", "wd", "inst") + tuple(SW_SCALE),
+                          "k4": ("stay", "wd", "inst")}[root_], (root_, x_)
+            assert x_ != "hold" or HOLD, "hold arms need --hold-s > 0"
+        DYN_ARMS[(dt_, root_)] = {f"d{dt_:g}_{root_}_{x_}{r_}": (x_, r_) for x_ in acts_ for r_ in range(a.dyn_reps)}
+    for dt_ in ([] if PLAN_ else DYN):
         roots_ = [("k2", ("stay", "rec")), ("k3", ("stay", "rec", "wd"))] + ([("k4", ("stay", "wd"))] if dt_ > a.t2 + 1e-6 else [])
         for root_, acts_ in roots_:
             m_ = {f"d{dt_:g}_{root_}_{x_}{r_}": (x_, r_) for x_ in acts_ for r_ in range(a.dyn_reps)}
@@ -143,7 +170,7 @@ def main() -> int:
     if DYN:  # team-composition tree: roots k2 (pair), k3 (robot 3 at t1), k4 (robot 4 at t2); decision arms copied from them
         ARMS = ("k2", "k3", "k4") + tuple(x for m_ in DYN_ARMS.values() for x in m_)
         LEAVES = ("k2", "k3", "k4")
-    elif HOLD:  # intervention C tree: k2 is only the root
+    elif HOLD_TREE:  # intervention C tree: k2 is only the root
         ARMS = ("k2", "k3", "k3null", "k4", "k4h")
         LEAVES = ("k3", "k4", "k4h")
     elif WD:  # diagnostic tree: k2 is only the root; the 3 -> 4 leaves are k3, k4 and the withdrawing k4w arms
@@ -156,13 +183,14 @@ def main() -> int:
         ARMS, LEAVES = ARMS_STD, LEAVES_STD
     ROBOTS_OF = {**ROBOTS_STD, **{w: 4 for w in WARMS}, "k4p": 4, "k4h": 4}
     TEAM_AFTER = {("k2", "stay"): 2, ("k2", "rec"): 3, ("k3", "stay"): 3, ("k3", "rec"): 4, ("k3", "wd"): 2, ("k3", "inst"): 2,
+                  ("k3", "hold"): 4, ("k3", "ghost"): 3, **{("k3", x_): 4 for x_ in SW_SCALE},
                   ("k4", "stay"): 4, ("k4", "wd"): 3, ("k4", "inst"): 3}
     DYN_INFO = {}  # arm -> (decision time, root, action, repeat)
     for (dt_, root_), m_ in DYN_ARMS.items():
         for arm_, (x_, r_) in m_.items():
             ROBOTS_OF[arm_] = TEAM_AFTER[(root_, x_)]
             DYN_INFO[arm_] = (dt_, root_, x_, r_)
-    ROOTED = bool(WD or a.place or HOLD)  # k2 only the root: every other arm takes robot 3 at t1
+    ROOTED = bool(WD or a.place or HOLD_TREE)  # k2 only the root: every other arm takes robot 3 at t1
 
     os.environ["QUADCOOP_PAIR"] = "anymal4"
     os.environ["QUADCOOP_HELPER"] = "1"
@@ -204,7 +232,12 @@ def main() -> int:
     rng = random.Random(f"{a.seed}-coop2")
     jit_b = [[rng.uniform(-10, 10) for _ in range(2)] for _ in base_cases]
     gap_b = [[rng.uniform(0.3, 0.6) for _ in range(2)] for _ in base_cases]
-    cases = [(arm, o, s, r, k) for arm in ARMS for k, (o, s, r) in enumerate(base_cases)]
+    # --shard i/k and --only-rep keep a fixed subset of the tasks AFTER every task's jitter is drawn, so a task (its
+    # placement, its lane-RNG key k) is the same whichever subset a run keeps
+    sh_i, sh_k = (int(x) for x in a.shard.split("/"))
+    keep_k = [k for k, (o, s, r) in enumerate(base_cases) if k % sh_k == sh_i and (a.only_rep < 0 or r == a.only_rep)]
+    cases = [(arm, *base_cases[k], k) for arm in ARMS for k in keep_k]
+    base_cases = [base_cases[k] for k in keep_k]
     n = len(cases)
     print(f"K4-chain: {len(base_cases)} tasks x {len(ARMS)} twins = {n} envs per mass; masses {masses}; "
           f"decisions at {a.t1:g} s and {a.t2:g} s", flush=True)
@@ -234,6 +267,10 @@ def main() -> int:
             for k_, grp_ in cfg.observations.items():
                 if k_.startswith("walker_"):
                     grp_.enable_corruption = False
+        if a.rr_force:  # robot-robot sensors: also the net force between the two robots (read-only)
+            import dataclasses as dc_
+            cfg.scene.sensors = tuple(dc_.replace(s_, fields=("found", "force"), reduce="netforce")
+                                      if re.fullmatch(r"robots_touch_\d_\d", s_.name) else s_ for s_ in cfg.scene.sensors)
         cfg.sim.contact_sensor_maxmatch = 256  # four robots on an enlarged object reach ~84 matches (default 64 overflows)
         cfg.commands["goal"].robot_push_force = a.push_force
         alpha = 0.5 * math.log(mass / NOMINAL_MASS)
@@ -335,6 +372,12 @@ def main() -> int:
         for tt in D_AT:
             S[f"d{tt}"] = nanv()
         # intervention C and mechanism metrics (IROS27 step 07)
+        RRP = [(qa_, qb_) for qa_ in range(4) for qb_ in range(qa_ + 1, 4)]
+        for qa_, qb_ in RRP:  # --rr-force: contact time (s) and impulse (N s) of each robot pair, episode / mechanism window
+            S[f"rr_t{qa_}{qb_}"], S[f"rr_J{qa_}{qb_}"], S[f"rr_tw{qa_}{qb_}"], S[f"rr_Jw{qa_}{qb_}"] = zf(), zf(), zf(), zf()
+        S["ghost"] = torch.zeros(n, dtype=torch.bool, device=dev)
+        S["gpos"] = torch.zeros(n, 2, device=dev)  # ghost: its staging point (the planner's arrival times use it)
+        S["swk"] = torch.ones(n, device=dev)  # stop_weight scale of the lane's joint searches (sweep arms sw*)  # intervention B: planned-for robot 4 that never comes
         S["hold4_until"] = torch.full((n,), -1.0, device=dev)  # k4h: incumbents' assignments frozen until this time
         S["call4"] = zb()  # robot 4 was requested at t2 (k4, k4h): call4 & no assignment = infeasible request
         S["live5"], S["touch5"], S["yawdef5"], S["yawdef2"] = zf(), zf(), zf(), zf()
@@ -355,10 +398,13 @@ def main() -> int:
             from quadcoop.branch_film import BranchFilm
 
             dm_ = DYN[len(DYN) // 2] if DYN else a.t2
-            fp = a.film_pairs or (",".join(f"d{dm_:g}_{x_}" for x_ in (
+            if DYN and PLAN_:
+                dm_ = min(DYN)
+            fp = a.film_pairs or (",".join(f"d{t_:g}_{r_}_stay0:d{t_:g}_{r_}_{x_}0" for (t_, r_), xs_ in PLAN_.items()
+                                           for x_ in xs_ if x_ not in ("stay", "inst")) if PLAN_ else None) or (",".join(f"d{dm_:g}_{x_}" for x_ in (
                 "k3_stay0:d{0:g}_k3_wd0", "k3_stay0:d{0:g}_k3_rec0", "k2_stay0:d{0:g}_k2_rec0")).format(dm_)
                                   + (f",d{dm_:g}_k4_stay0:d{dm_:g}_k4_wd0" if dm_ > a.t2 else "") if DYN else
-                                  "k3:k4,k3:k4h,k4:k4h" if HOLD else
+                                  "k3:k4,k3:k4h,k4:k4h" if HOLD_TREE else
                                   "k3:k4," + ",".join(f"k3:{w},k4:{w}" for w in WARMS[:1]) if WD else
                                   "k3:k4,k3:k4p,k4:k4p" if a.place else "k3:k4,k2:k3b")
             pairs = [tuple(x.split(":")) for x in fp.split(",") if x.strip()]
@@ -368,7 +414,7 @@ def main() -> int:
 
         def present():
             return [torch.ones(n, dtype=torch.bool, device=dev), torch.ones(n, dtype=torch.bool, device=dev),
-                    (S["nh"] >= 1) | (S["wd0"] & ~S["rel0"]), (S["nh"] >= 2) | (S["wd"] & ~S["rel"])]
+                    (S["nh"] >= 1) | (S["wd0"] & ~S["rel0"]), ((S["nh"] >= 2) & ~S["ghost"]) | (S["wd"] & ~S["rel"])]
 
         def pressing():
             return [g.on_contact(0), g.on_contact(1), S["ph0"] & (S["nh"] >= 1), S["ph1"] & (S["nh"] >= 2)]
@@ -438,7 +484,7 @@ def main() -> int:
                             v[dst] = v[src]
             return cnt
 
-        def stage(robot, e_, others):
+        def stage(robot, e_, others, move=True):
             bp = g.box_pos()[e_, :2]
             u = g.goal_xy[e_] - bp
             u = u / torch.linalg.norm(u, dim=-1, keepdim=True).clamp(min=1e-6)
@@ -446,6 +492,8 @@ def main() -> int:
             cen = sum(robots[k].data.root_link_pos_w[e_, :2] for k in others) / len(others) - bp
             side = torch.where((cen * lat).sum(-1) >= 0, -1.0, 1.0).unsqueeze(-1)
             pos = bp - a.stage_dist * u + 0.8 * side * lat
+            if not move:  # ghost: where the robot would have been staged
+                return pos
             yw = torch.atan2(bp[:, 1] - pos[:, 1], bp[:, 0] - pos[:, 0])
             st = torch.zeros(len(e_), 13, device=dev)
             st[:, :2] = pos
@@ -481,14 +529,16 @@ def main() -> int:
             cs, sn = torch.cos(yw), torch.sin(yw)
             pw = g.box_pos()[e_, :2].unsqueeze(1) + torch.stack([cs.unsqueeze(1) * pre[..., 0] - sn.unsqueeze(1) * pre[..., 1],
                                                                   sn.unsqueeze(1) * pre[..., 0] + cs.unsqueeze(1) * pre[..., 1]], -1)
-            th = [1.3 * torch.linalg.norm(pw - robots[2 + j].data.root_link_pos_w[e_, :2].unsqueeze(1), dim=-1) / c_.walk_speed
-                  for j in range(nh)]
+            rp_ = [robots[2 + j].data.root_link_pos_w[e_, :2] for j in range(nh)]
+            if nh == 2:
+                rp_[1] = torch.where(S["ghost"][e_].unsqueeze(-1), S["gpos"][e_], rp_[1])
+            th = [1.3 * torch.linalg.norm(pw - rp_[j].unsqueeze(1), dim=-1) / c_.walk_speed for j in range(nh)]
             on = prop["on"]
             kk = torch.arange(K, device=dev)
             stop1 = ((kk.unsqueeze(0) != cur[:, :1]) & on[:, :1]).float()
             stop2 = ((kk.unsqueeze(0) != cur[:, 1:2]) & on[:, 1:2]).float()
             pair_t = torch.maximum(t1_[:, :, None], t2_[:, None, :])  # (m, K, K)
-            pair_sc = sc_[:, :, None] + sc_[:, None, :] - c_.stop_weight * (stop1[:, :, None] + stop2[:, None, :])
+            pair_sc = sc_[:, :, None] + sc_[:, None, :] - (c_.stop_weight * S["swk"][e_])[:, None, None] * (stop1[:, :, None] + stop2[:, None, :])
             pair_ok = use & ok_[:, :, None] & ok_[:, None, :] & (kk[:, None] != kk[None, :]).unsqueeze(0)
             if nh == 1:
                 Tm = (pair_sc[..., None] + sc_[:, None, None, :]
@@ -585,15 +635,22 @@ def main() -> int:
             st_[2]["envs"] += m_
             st_[2]["feasible"] += int(has.sum())
 
-        def add_helper(arm, j, hold=False):
-            """Helper j (0: robot 3, 1: robot 4) joins in every live env of arm; returns how many were added."""
+        def add_helper(arm, j, hold=False, ghost=False):
+            """Helper j (0: robot 3, 1: robot 4) joins in every live env of arm; returns how many were added.
+            ghost (robot 4 only, intervention B): the team plans for robot 4 exactly as for a real join (same call, same
+            feasibility rule, same re-plans with a contact kept free for it), but robot 4 never leaves its parking spot."""
+            assert not ghost or j == 1
             e_ = idx_of[arm][~S["done"][idx_of[arm]]]
             if len(e_) == 0:
                 return 0
             hr_ = robots[2 + j]
             parked = torch.cat([hr_.data.root_link_pos_w[e_], hr_.data.root_link_quat_w[e_],
                                 torch.zeros(len(e_), 6, device=dev)], -1)
-            stage(hr_, e_, list(range(2 + j)))
+            if ghost:
+                S["ghost"][e_] = True
+                S["gpos"][e_] = stage(hr_, e_, list(range(2 + j)), move=False)
+            else:
+                stage(hr_, e_, list(range(2 + j)))
             S["nh"][e_] = j + 1
             if j == 1:
                 S["call4"][e_] = True
@@ -606,8 +663,13 @@ def main() -> int:
             no = ~S[f"h_has{j}"][e_]
             if bool(no.any()):
                 S["nh"][e_[no]] = j
-                hr_.write_root_state_to_sim(parked[no], e_[no])
+                if ghost:
+                    S["ghost"][e_[no]] = False
+                else:
+                    hr_.write_root_state_to_sim(parked[no], e_[no])
             go = torch.zeros(n, dtype=torch.bool, device=dev).index_fill_(0, e_, True) & S[f"h_has{j}"]
+            if ghost:
+                return int(go.sum())  # planned for, never switched on
             S[f"h_on{j}"] |= go
             S[f"t_add{3 + j}"] = torch.where(go, torch.full_like(S[f"t_add{3 + j}"], t), S[f"t_add{3 + j}"])
             ctrls[j].reset(go)
@@ -759,7 +821,7 @@ def main() -> int:
                         branch("k3", ["k3null", "k4", *WARMS])
                         nb = 0
                         nc = sum(add_helper(tw, 1) for tw in ("k4", *WARMS))
-                    elif HOLD:
+                    elif HOLD_TREE:
                         branch("k3", ["k3null", "k4", "k4h"])
                         nb = 0
                         nc = add_helper("k4", 1)
@@ -777,7 +839,7 @@ def main() -> int:
                         nc = add_helper("k4", 1)
                     print(f"  [{mass:g} kg] t2 {t:.1f} s: robot 3 added in {nb} (k3b), robot 4 in {nc} (k4)"
                           + (f", placed at its stance in {npl} (k4p)" if a.place else "")
-                          + (f", joined with incumbents held in {npl} (k4h)" if HOLD else ""), flush=True)
+                          + (f", joined with incumbents held in {npl} (k4h)" if HOLD_TREE else ""), flush=True)
                 if WD and i > n2:
                     w_ = (S["nh"] >= 2) & ~S["wd"] & ~S["done"] & (g.errors()[0] < rw)
                     if bool(w_.any()):
@@ -811,6 +873,13 @@ def main() -> int:
                             S["e_t2"][ia] = snap["e_deg"][isrc]
                             if x_ == "rec":
                                 nd_[arm_] = add_helper(arm_, 0 if root_ == "k2" else 1)
+                            elif x_ == "hold":
+                                nd_[arm_] = add_helper(arm_, 1, hold=True)
+                            elif x_ == "ghost":
+                                nd_[arm_] = add_helper(arm_, 1, ghost=True)
+                            elif x_ in SW_SCALE:
+                                S["swk"][ia] = SW_SCALE[x_]
+                                nd_[arm_] = add_helper(arm_, 1)
                             elif x_ in ("wd", "inst"):
                                 nd_[arm_] = withdraw(arm_, 1 if root_ == "k4" else 0, instant=x_ == "inst")
                     print(f"  [{mass:g} kg] decision {t:.1f} s: live roots " + ", ".join(
@@ -956,6 +1025,20 @@ def main() -> int:
                     S[f"pres_t{q}"] += (pres[q] & ok).float() * dt
                     S[f"press_t{q}"] += (prs[q] & pres[q] & ok).float() * dt
                 S["touch_t"] += (cm.robots_touching(base) > 0).float() * ok.float() * dt
+                if a.rr_force:
+                    inr_ = ((t - S["t_dec"]) >= -1e-9) & ((t - S["t_dec"]) <= a.mech_window + 1e-9) & (i >= n_mech)
+                    for nm_, sn_ in base.scene.sensors.items():
+                        mt_ = re.fullmatch(r"robots_touch_(\d)_(\d)", nm_)
+                        if mt_ is None:
+                            continue
+                        qa_, qb_ = int(mt_.group(1)), int(mt_.group(2))
+                        fnd_ = (sn_.data.found.view(n, -1) > 0).any(-1) & ok
+                        fm_ = torch.linalg.norm(sn_.data.force.view(n, -1, 3).sum(1), dim=-1) * fnd_.float()
+                        qa_, qb_ = min(qa_, qb_), max(qa_, qb_)
+                        S[f"rr_t{qa_}{qb_}"] += fnd_.float() * dt
+                        S[f"rr_J{qa_}{qb_}"] += fm_ * dt
+                        S[f"rr_tw{qa_}{qb_}"] += (fnd_ & inr_).float() * dt
+                        S[f"rr_Jw{qa_}{qb_}"] += fm_ * inr_.float() * dt
                 S["live_t"] += ok.float() * dt
                 S["h4_s"] += (pres[3] & ok).float() * dt
                 reg = ok & (d < a.region) & torch.isnan(S["t_reg"])
@@ -985,7 +1068,7 @@ def main() -> int:
                 if i % 1000 == 0:
                     print(f"  [{mass:g} kg] step {i}/{steps}: live {int((~S['done']).sum())}/{n} ({time.time() - t0:.0f} s)",
                           flush=True)
-                if film is not None and (i + 1) % a.film_stride == 0 and t >= (DYN[len(DYN) // 2] if DYN else a.t2) - 4.0 - 1e-6:
+                if film is not None and (i + 1) % a.film_stride == 0 and t >= dm_ - 4.0 - 1e-6:
                     try:
                         film.record(t, S, pres, prs, [torch.linalg.norm(cm.object_force_from(base, ag), dim=-1)
                                                       for ag in AGENTS], cm.robots_touching(base))
@@ -1001,6 +1084,14 @@ def main() -> int:
         print(f"  [{mass:g} kg] joint search: " + "; ".join(
             f"{q} helper(s) {v['calls']} calls, {v['envs']} env-decisions, {1e3 * v['sec'] / max(v['envs'], 1):.2f} ms/env, "
             f"feasible {100 * v['feasible'] / max(v['envs'], 1):.0f}%" for q, v in st_.items()), flush=True)
+        def rr_cols(j):
+            if not a.rr_force:
+                return {}
+            return {**{f"rr_s{x + 1}{y + 1}": round(float(S[f"rr_t{x}{y}"][j]), 2) for x, y in RRP},
+                    **{f"rr_Ns{x + 1}{y + 1}": round(float(S[f"rr_J{x}{y}"][j]), 1) for x, y in RRP},
+                    **{f"rr_s_w{x + 1}{y + 1}": round(float(S[f"rr_tw{x}{y}"][j]), 2) for x, y in RRP},
+                    **{f"rr_Ns_w{x + 1}{y + 1}": round(float(S[f"rr_Jw{x}{y}"][j]), 2) for x, y in RRP}}
+
         def dyn_cols(j, arm):
             if not DYN:
                 return {}
@@ -1028,6 +1119,7 @@ def main() -> int:
                          "robots": ROBOTS_OF[arm], "robot_s": round(float(S["robot_s"][j]), 1),
                          "t_add3": nanr(S["t_add3"][j]), "t_add4": nanr(S["t_add4"][j]),
                          "arrive3": nanr(S["h_arr0"][j]), "arrive4": nanr(S["h_arr1"][j]),
+                         **{f"pres_s{q + 1}": round(float(S[f"pres_t{q}"][j]), 2) for q in range(4)},
                          **{f"press_frac{q + 1}": (round(float(S[f"press_t{q}"][j] / S[f"pres_t{q}"][j]), 3)
                                                    if float(S[f"pres_t{q}"][j]) > 0 else "") for q in range(4)},
                          **{f"fell_{ag}": int(bool(S[f"fell{q}"][j])) for q, ag in enumerate(AGENTS)},
@@ -1046,7 +1138,10 @@ def main() -> int:
                          "place_clear_target": nanr(S["pl_tgt"][j]),
                          "place_nearest": "" if int(S["pl"][j]) < 0 else int(S["pl_who"][j]),
                          "t_withdraw": nanr(S["t_wd"][j]), "t_release": nanr(S["t_rel"][j]),
-                         "hold_s": a.hold_s if arm == "k4h" else "", "call4": int(bool(S["call4"][j])),
+                         "hold_s": a.hold_s if arm == "k4h" or (DYN_INFO.get(arm, (0, 0, ""))[2] == "hold") else "",
+                         "ghost": int(bool(S["ghost"][j])), "stop_weight_scale": round(float(S["swk"][j]), 2),
+                         "call4": int(bool(S["call4"][j])),
+                         **rr_cols(j),
                          "r4_infeasible": int(bool(S["call4"][j]) and not bool(S["h_has1"][j])),
                          **{f"ctq{q + 1}": round(float(S[f"tq{q}"][j] / S["yawdef2"][j].clamp(min=1e-6)), 2) for q in range(4)},
                          **{f"nonprod_s{q + 1}": round(float(S[f"np{q}"][j]), 2) for q in range(4)},
@@ -1102,7 +1197,7 @@ def main() -> int:
         bs = v[brng.integers(0, len(v), (2000, len(v)))].mean(1)
         return 100 * v.mean(), 100 * np.percentile(bs, 2.5), 100 * np.percentile(bs, 97.5)
     PAIRS = ([("k3", "k2"), ("k4", "k3")] if DYN else
-             [("k4", "k3"), ("k4h", "k3"), ("k4h", "k4"), ("k3null", "k3")] if HOLD else
+             [("k4", "k3"), ("k4h", "k3"), ("k4h", "k4"), ("k3null", "k3")] if HOLD_TREE else
              [("k4", "k3"), *((w, "k3") for w in WARMS), ("k3null", "k3")] if WD else
              [("k4", "k3"), ("k4p", "k3"), ("k4p", "k4"), ("k3null", "k3")] if a.place else
              [("k3b", "k2"), ("k2null", "k2"), ("k4", "k3"), ("k3null", "k3")])

@@ -1,110 +1,273 @@
-# IROS 2027 analysis plan: fresh-seed 2 → 3 confirmation and the fourth-robot intervention
+# IROS 2027 analysis plan
 
-**Status: DRAFT. Not frozen.** It is frozen by a commit whose message records this file's sha256, the static model
-file's sha256 and the analysis scripts' sha256. The fresh seeds below are not simulated until that commit exists.
-The replay audit is complete (`outputs/p02/audit_report.md`); its consequences are written into §2 and §3. One item
-remains **[decide before freeze]**: the number of placements per seed (§2, Power).
+**Version 2 (draft, 17 Dec 2026). Status: DRAFT. Not frozen.**
 
-## 1. Seeds (reserved; never run before the freeze)
+The plan is frozen by a commit whose subject starts `FREEZE analysis plan v2`. The commit message records the sha256 of:
+- this file;
+- `scripts/chain4_branch.py`;
+- `iros27/scripts/pc_analysis.py`;
+- `iros27/slurm/pc_submit.sh`;
+- the H1 static model and analysis scripts (§D).
 
-| use | seeds |
-|---|---|
-| Fresh 2 → 3 confirmation | **8701, 8702, 8703, 8704, 8705, 8706** (unused anywhere in the repository as of 2026-12-16) |
-| Fresh fourth-robot intervention test | **8721, 8722, 8723** |
-| Audit and debugging only (never used for inference) | 9001, 9002 (replay audit), 9101 (intervention smoke) |
-| Development (all v1 data, already inspected) | 1001–1003 (fit), 7100, 7900 (selection), 8101–8106 (v1 confirmation, now development) |
+`pc_submit.sh confirm` and `robust` refuse to run without that commit. No confirmation seed is simulated before it exists.
 
-## 2. Primary experiment: the 2 → 3 decision on new placements of known objects
+## Version record
 
-**System.** The v1 kc design (`iros27/scripts/tree23.py`, identical to `scripts/chain_branch.py` up to t2):
-- robot 1 pushes alone under the scripted controller;
-- robot 2 joins at 8 s by scripted approach;
-- the decision is taken at t2 = 20 s, with an 80 s total horizon and the clock never restarted.
+| version | date | primary framing | why it changed |
+|---|---|---|---|
+| v1 (draft) | 15–16 Dec 2026 | **H1:** the v1 recruitment dispatcher vs a strong static model at the 2 → 3 decision (fresh seeds 8701–8706). **H2:** fourth-robot interference and the hold intervention as a separate experiment (8721–8723). | Followed the original plan's step 08 rule. |
+| **v2 (this file)** | 17 Dec 2026 | **Mechanism study of adding a robot.** When does adding a robot reduce collective manipulation, which physical and coordination mechanisms explain it, and can preserving contacts or withdrawing the helper recover performance? Recruitment and release are controlled interventions. H1 is kept as a secondary result. The learned team-composition policy is discontinued for now. | The development findings below. Decided by the PI on 17 Dec 2026, before any confirmation seed was run. |
 
-**Actions at 20 s:**
-- **Stay:** the pair continues, and later recruitment is forbidden.
-- **Recruit:** robot 3 is staged 3 m behind the object, the trio's contacts are planned jointly, and the helper walks in. If no assignment is feasible, robot 3 does not join, and this counts as part of the recruit action's outcome.
+### Development findings behind v2
 
-Both actions keep the planner's normal re-planning. The cost is 0.1 per request, and there is no synthetic time deduction.
+No confirmation seed was used. Sources:
+- `outputs/p01/discrepancy_log.md`;
+- `outputs/p02/audit_report.md`;
+- `outputs/p06/`, `outputs/p07/`;
+- `outputs/pd/feasibility_report.md`.
 
-**Design.**
-- 10 shapes × 5 masses (20–100 kg) × 4 goals × 3 placements × 6 seeds = 3,600 starts.
-- Eligible decision: the pair has not ended (success, fall, tip, lost) by 20 s.
-- Each action is simulated **R = 2** times from the same 20 s state, with the per-lane planner stream on (`--lane-rng 1`).
-  Decided from the audit: the per-lane stream does not reduce replay disagreement (16.9% vs 20.0% for two restores of the
-  same stay, seed 9002, CIs overlap) because the residual is GPU contact-solver nondeterminism, present before any
-  restore (same-task lanes already differ at 8 s). It is kept because it makes each repeat's planner stream explicit.
-  The batch layout is fixed as in development: forward copy order, no lane shuffle, the same task-to-lane mapping
-  (an apparent layout effect on seed 9001 was a lane-shuffle bug, now fixed; copy order showed no detectable effect).
-  R = 2 halves the replay-noise variance of each action's outcome; noise is about 70% of the stay-vs-recruit
-  discordance at 20–60 kg.
-- The outcome of an action is the mean over its repeats. Repeat r of stay and repeat r of recruit share the planner random stream (salt r).
+1. **Static vs dynamic dispatch** (v1 seeds, 3,388 decisions).
+   - No push-observing predictor beats a strong static model.
+   - The v1 rule minus strong static is +0.76 pp [−0.10, 1.63] at cost 0.1.
+   - Static + dynamic minus static, within mass, is +2.60 pp [0.04, 4.02]. This is limited evidence of incremental dynamic value, and only at one cost.
+2. **Replay noise** (audit seed 9002, 189 decisions).
+   - Exact restores of the same 20 s state disagree on success 15–18% of the time. This holds:
+     - with the per-lane planner stream (16.9%);
+     - with the walkers' injected training observation noise switched off (15.3%);
+     - and it was 14.8% in v1.
+   - Noise is 63–80% of the after-the-fact (hindsight) headroom.
+   - Reproducible headroom at cost 0.1 is 2.5 pp [−0.5, 4.2] with noise off.
+   - Turning the injected noise off removes the immediate divergence of a restored copy (about 1e-6 after one step instead of 0.026 rad). The outcome noise floor is unchanged.
+   - The rest of the residual is amplified small differences between identical lanes. We do not attribute it to a particular simulator component without direct evidence.
+3. **Restore check.** The earlier "systematic restoration deficit" (restored trio − uninterrupted trio −3.9 pp, intervention tree) did **not** reproduce.
+   - Restored-minus-uninterrupted success across 8 decision cells in the team-composition grid: −5.2 to +12.1 pp, mixed signs, one of eight excluding 0.
+   - Noise-off audit: +2.1 [−2.1, 6.3].
+   - A step trace at a copy shows the uninterrupted lane is exchangeable with its restored copies.
+   - Uninterrupted and restored controls are both retained (§C.3).
+4. **Fourth robot** (intervention C dev, seeds 1001–1003, 836 eligible trios, walker noise on).
+   - Recruiting robot 4 at 20 s, restored-trio control: −5.0 pp [−8.1, −1.9].
+   - Robot 4 with the incumbents' contacts held 10 s, against the same control: −2.6 [−5.5, 0.2].
+   - Hold minus recruit: +2.4 [−0.6, 5.4].
+   - Mechanism: incumbent contact switches 2.9 → 5.0; incumbent goal force 135 → 109 N. The hold restores both (0.9 switches, 133 N).
+5. **Team composition** (seed 1001, decisions at 14 / 30 / 45 s, walker noise off).
+   - 2 → 3 recruitment: +16 to +24 pp.
+   - 3 → 4: −10, −10, 0.
+   - 3 → 2 withdrawal: −14, −15, +2.
+   - 4 → 3 physical withdrawal: +11 (30 s), +22 (45 s), saving about 45 robot-seconds.
+   - Robot 3 adds force; robot 4 displaces the incumbents' force.
+   - Physical walk-out (1–2 s) vs instant removal: no detectable difference.
+   - Noise-aware headroom of state-dependent composition rules over fixed team-size rules: −4 to +4 pp. Phase and physical state add no predictive value. This is why the learned policy is discontinued.
 
-**Predictors compared.**
-- **Primary contrast:** the v1 frozen dispatcher (`frozen/k_confirm_2to3.json`, sha256 55451fd2121b…, rule "recruit iff delta > 0.0867") against the strong static model.
-- **Strong static model:** a T-learner, i.e. two L2 logistic regressions on mass, object, goal and the initial robot configuration, plus mass × object, mass × goal and object × goal. It is fitted on 1001–1003, with C chosen on 7100 + 7900 and its threshold tuned on 7100 + 7900 at cost 0.1. Frozen as `frozen/iros27_static_2to3.pkl` **[to be written at the freeze]**.
+## A. Seeds
 
-**Power (the reason for the open item).** On the v1 confirmation seeds (3,388 decisions, R = 1) the 95% half-width of
-the primary contrast was 0.87 pp and the observed v1 − strong static difference was +0.76 pp. With R = 2 the half-width
-is expected to fall to about 0.70 pp, giving roughly 55% power to exclude 0 if +0.76 were the true effect (about 40% at
-R = 1). Doubling placements per seed (reps 6 instead of 3, 7,200 starts) brings the half-width to about 0.50 pp and
-power to about 85%, for about twice the GPU time. **[decide before freeze: reps 3 or 6]**
+| use | seeds | status |
+|---|---|---|
+| **Confirmation: controlled interventions (§C)** | **8741, 8742, 8743, 8744, 8745, 8746** | reserved 17 Dec 2026; unused anywhere in the repository |
+| Confirmation: noise-on robustness (§C.7) | 8741, 8742 (same tasks, placement 0 only) | reserved |
+| Confirmation: H1 dispatch (§D, secondary) | 8701–8706 | reserved since 16 Dec |
+| Fourth-robot intervention, v1 plan | 8721–8723 (8724–8726 proposed) | **released, not run.** Superseded by §C; kept unused |
+| Development | 1001–1003, 7100, 7900, 8101–8106 | inspected |
+| Audit and debugging only | 9001, 9002, 9003 (high-repeat audit), 9101 | never used for inference |
 
-**Primary endpoint.**
-- Payoff per eligible decision at cost 0.1, frozen v1 rule minus strong static rule (pp).
-- 95% interval: placement-cluster bootstrap (seed × object × goal × placement, all masses together), 10,000 resamples, analysis seed 20261216, two-sided.
-- Superiority only if the interval excludes 0. A non-significant result is reported as "no detectable difference", never as equivalence.
+## B. Simulator configuration (all §C runs)
 
-**Secondary endpoints, reported whatever the result.**
-- The same contrast at costs 0, 0.05 and 0.2.
-- Net deliveries per 100 decisions at equal budgets of 10, 25, 50 and 75%, with top-K recomputed in every resample and a hash tie-break.
-- Within-mass ranking gap.
-- The dynamic-only, static + motion, static + dynamic and stall rules, all refitted under the same protocol.
-- Stay/stay and recruit/recruit disagreement from the two repeats.
-- Request rate, success, rescues and disruptions **as average effects**. Per-decision labels are not interpreted at 20–60 kg.
+- **Code:** `scripts/chain4_branch.py` at the freeze commit; mjlab c0e0648d, MuJoCo 3.10.0, mujoco-warp 3.10.0.1 (`iros27/env.lock`); NVIDIA L40S.
+- **Walker noise off** (`--walker-noise 0`): the frozen walkers get no injected observation noise. The noise-on comparison (§C.7) is a pre-specified robustness check.
+- **Per-lane planner random stream** (`--lane-rng 1`), keyed by task. A restored copy continues its source's stream.
+- **Robot-robot contact sensors** also report net force (`--rr-force 1`). These are read-only.
+- **Contact pool:** default, with no overflow observed (peak 3%), and logged per run in `contact_monitor.jsonl`.
+- **Tasks:**
+  - 10 shapes × 4 goals × 3 placements per seed, at 20, 60 and 100 kg.
+  - Placements come from the seed. Jitter is drawn for every task before any shard is selected, so a task is the same whatever the shard layout.
+  - The shard layout (`--shard i/3`) is part of the frozen configuration.
+- **Team build-up:**
+  - The learned pair pushes from 0 s.
+  - Robot 3 (scripted contact helper) joins at 8 s by joint contact planning.
+  - In the quartet root, robot 4 joins at 20 s.
+  - Horizon 80 s; the clock is never restarted.
+  - Success = position within 0.10 m and yaw within 6° for 1 s, without a fall, tip or loss.
 
-**Not done.**
-- No refitting on fresh seeds.
-- No change of endpoint after the data are seen.
-- No pooling of decision times or team sizes.
+## C. Primary study: controlled recruitment and release
 
-## 3. Fourth-robot intervention (step 07, separate experiment)
+### C.1 Treatments
 
-**Tree.** `scripts/chain4_branch.py --hold-s 10 --mech-window 10`:
-- the learned pair pushes from t = 0, and robot 3 joins at 8 s;
-- at 20 s the trio branches into:
-  - **A = k3:** stay at three;
-  - **D = k4:** robot 4 joins, and all contacts are re-planned jointly;
-  - **C = k4h:** robot 4 takes the best feasible unused contact, and the pair and robot 3 keep their assignments for 10 s, after which normal joint re-planning resumes;
-  - **k3null:** a restored copy of A.
+Every arm is a full restored copy of its root's state at the decision time. Repeat r of every arm continues the same planner stream.
 
-Masses are 20, 60 and 100 kg, with all ten shapes, 4 goals and 3 placements.
+| arm | root @ time | definition |
+|---|---|---|
+| **stay** | k2, k3 @ 20 s; k4 @ 30 s | Continue unchanged: the matched control, 3 repeats. |
+| **rec** | k2 → 3, k3 → 4 @ 20 s | The next robot is staged 3 m behind the object, 0.8 m to the side away from the team. All contacts are re-planned jointly (pair and helpers; switching cost `stop_weight` = 0.1 per incumbent leaving a contact it pushes on). The helper walks in. If no assignment is feasible, the helper does not join and the team keeps its size. That outcome counts as part of the arm. |
+| **hold** (contact preservation, intervention C) | k3 → 4 @ 20 s | As rec, but robot 4 takes the best feasible unused contact compatible with the incumbents. The pair and robot 3 keep their assignments for 10 s (`--hold-s 10`), then normal joint re-planning resumes. |
+| **ghost** (intervention B) | k3 @ 20 s | The team plans for robot 4 exactly as in rec: same call, same feasibility rule, arrival times from its staging point, and the same re-plans with a contact kept free for it. Robot 4 never leaves its parking spot. It is not counted as present (robot-seconds) and never pushes. |
+| **wd** (physical withdrawal) | k3 → 2 @ 20 s (robot 3); k4 → 3 @ 30 s (robot 4) | The newest robot stops pushing and walks straight out (up to 0.6 m/s, steering clear of teammates). It is removed from the field once it is 1.5 m beyond the object's radius, or after 8 s, or when the episode ends. The remaining team re-plans its contacts at once. |
+| uninterrupted roots k2, k3, k4 | — | The lanes the arms were copied from, continued unchanged: the restore check. |
 
-**Development data.** 1001–1003 (choose nothing but check the traces; running as `qc-p07-dev-hold-s100{1,2,3}`).
-Smoke check (seed 9101, 60 kg, 8 tasks): in every held trio where robot 4 found a free compatible contact, incumbent
-switches during the hold were 0 (k4: up to 3 per robot). Robot 4 found no compatible contact in 2 of 5 calls.
+Each arm has 3 restored repeats per decision (`--dyn-reps 3`).
 
-**Test data.** 8721–8723, run once.
+### C.2 Eligibility
 
-**Endpoints, over all eligible trios (A not ended by 20 s):**
-- **Delivery contrasts:** D − A (total effect), C − A (joining while protecting incumbents) and C − D.
-- **Infeasible requests in C:** they are part of C's performance, and a feasible-subset analysis is reported separately.
+A decision is eligible when:
+- its root lane has not ended (success, fall, tip, loss) at the decision time; and
+- its team is complete (k2: 2, k3: 3, k4: 4 robots present).
 
-**Mechanism.** Measured over the first 10 s after 20 s (the hold; robot 4 arrives 3–6 s after the call, so a 5 s
-window misses most of its pushing) and over the rest of the episode. Only trios live at 20 s count:
-- per-robot goal-directed force;
-- corrective yaw torque (sign of the remaining yaw error; only where the yaw goal is defined and more than 1° off);
-- contact switches (C must show 0 incumbent switches during the hold, checked in the trace);
-- seconds without a productive push;
-- robot–robot contact share;
-- progress in position and yaw over the window.
+Eligibility is evaluated on the root's state, so it is identical for every arm of the decision.
 
-The primary success analysis is never conditioned on robot 4's arrival.
+Recruitment arms are analysed **as assigned** (intention to treat), whether or not a feasible assignment existed. The infeasible-call rate is reported per arm.
 
-## 4. Decision rule for the write-up (fixed now)
+Eligibility counts are reported by decision time, root and mass.
 
-- **Dispatch leads** only if the primary endpoint excludes 0 in favour of the v1 rule, and the dispatcher also beats the stall rule.
-- **The mechanism study leads** if that fails and the intervention contrasts hold against the k3null sham.
-- **Pause and repair** if neither holds.
+### C.3 Estimator and inference
 
-A secondary positive result is never relabelled as the primary test.
+- **Per decision:** each arm's outcome is the mean over its 3 repeats. A contrast is the per-decision difference of those means (paired).
+- **Estimate:** the mean over eligible decisions.
+- **95% CI:** percentile bootstrap over clusters, B = 10,000, analysis seed 20261217.
+  - A cluster is seed × object × goal × placement: all masses of one placement and every decision time together.
+- **Test:** two-sided p from a cluster sign-flip permutation (10,000).
+- **Primary endpoint (P1):** α = 0.05.
+- **Key secondaries (S1, S2):** Holm–Bonferroni at familywise 0.05, tested whatever P1's result.
+- **Supporting contrasts and all mechanism outcomes:** estimates with 95% CIs, with no claim of significance.
+- **Reporting:**
+  - Non-significant results are reported as "no detectable difference", never as equivalence.
+  - Both controls are reported: restored stay (the contrast reference) and uninterrupted root (restore check, §C.6).
+- **Code:** `iros27/scripts/pc_analysis.py`, frozen.
+
+### C.4 Endpoints
+
+| id | role | contrast | outcome |
+|---|---|---|---|
+| **P1** | **primary** | k3 @ 20 s: **rec − stay** (standard fourth-robot recruitment vs keeping the trio) | success (pp) |
+| **S1** | key secondary | k3 @ 20 s: **hold − rec** (contact preservation vs standard recruitment) | success |
+| **S2** | key secondary | k4 @ 30 s: **wd − stay** (physical withdrawal of robot 4 vs retaining it) | success |
+| S3 | supporting | k3 @ 20 s: ghost − stay (re-planning for a robot that never comes) | success |
+| S3b | supporting | k3 @ 20 s: rec − ghost (robot 4's physical participation, given the re-plan) | success |
+| S4 | supporting | k2 @ 20 s: rec − stay (2 → 3: marginal contribution of robot 3) | success |
+| S5 | supporting | k3 @ 20 s: wd − stay (3 → 2) | success |
+
+**Outcomes reported for every contrast:**
+- success;
+- restricted time to success from the decision (horizon 80 s);
+- robot-seconds after the decision;
+- any fall after the decision.
+
+**Over the 10 s after the decision (mechanism window):**
+- incumbents' goal-directed force (N; incumbents are k2: robots 1–2, k3/k4: robots 1–3);
+- total goal-directed force;
+- incumbents' contact switches;
+- object progress (m);
+- robot-robot contact time (s) and impulse (N·s), among incumbents and over all pairs;
+- touch share: the fraction of live time any two robots touch. This is the measure reported as "robot-robot contact share" before v2.
+
+**Mechanism outcomes for S1 and S2** are the stated key-secondary mechanism measures. They have no test claim:
+- incumbent force;
+- total productive force;
+- contact switching;
+- object progress.
+
+**Pre-specified subgroups:** mass (20 / 60 / 100 kg). These are estimates only. Task phase at the decision is descriptive.
+
+### C.5 Withdrawal accounting (S2, S5)
+
+- **Eligibility counts** at each decision time.
+- **Physical disengagement time:** release minus withdrawal start; median and 90th percentile.
+- **Incumbent force recovery:** wd − stay incumbents' goal force over the window.
+- **Interference change:** wd − stay robot-robot contact time and impulse, and incumbent switches.
+- **Robot-seconds saved after the decision,** split exactly into:
+  - the removed robot's own seconds;
+  - the remaining robots' seconds (earlier completion).
+
+### C.6 Replay noise and restore check
+
+Reported per root and decision time:
+- stay/stay disagreement over the repeat pairs;
+- the mean of the restored stays minus the uninterrupted root, with cluster CI.
+
+These are not tests. A restore discrepancy is reported, not adjusted for.
+
+### C.7 Noise-on robustness (pre-specified, smaller)
+
+- **Design:**
+  - Seeds 8741 and 8742, placement 0 only (40 tasks per mass), walker noise on.
+  - Arms: k3 @ 20 s {stay, rec, hold} and k4 @ 30 s {stay, wd}, 3 repeats.
+- **Reported:**
+  - P1, S1 and S2 with noise on;
+  - the noise-on minus noise-off difference on the same tasks, with cluster CI.
+- **Not a test.** Agreement means the noise-on estimate lies within the noise-off CI; the plan says so either way.
+
+### C.8 Power
+
+From development: P1 was −5.0 pp, with a 1.6 pp standard error, 836 decisions and 1 repeat.
+
+With 6 seeds × 360 tasks at 3 masses (about 1,600 eligible trios) and 3 repeats, the expected standard error is about 0.8 pp:
+- power above 0.99 for P1 at −5 pp;
+- about 0.8 for S1 at +2.4 pp (Holm worst case α = 0.025);
+- above 0.99 for S2 at +11 pp.
+
+For the alternatives:
+- 3 seeds × 3 repeats: standard error about 1.1 pp; S1 power about 0.5.
+- 6 seeds × 2 repeats: about 0.85 pp; S1 power about 0.75.
+
+### C.9 What is not done
+
+- No change of endpoints, eligibility, windows or subgroups after confirmation data are seen.
+- No pooling across decision times.
+- No refitting.
+- The learned team-composition policy is not trained (discontinued 17 Dec 2026).
+- Removal of a learned-pair member is not supported. Only the newest (scripted) robot is ever withdrawn, and the paper says so.
+
+## D. Secondary study: H1 dispatch on the 2 → 3 decision (v1 plan §2, unchanged)
+
+Kept as a secondary result. The design, endpoints and power are as written in v1:
+- `iros27/scripts/tree23.py`;
+- seeds 8701–8706;
+- the frozen v1 dispatcher `frozen/k_confirm_2to3.json` against the strong static T-learner `frozen/iros27_static_2to3.pkl`;
+- payoff at cost 0.1;
+- cluster bootstrap;
+- R = 2 with `--lane-rng 1`.
+
+v2 changes:
+1. **Walker noise:** `--walker-noise 0`, as in §B.
+2. **Placements:** 3 per seed. This takes the cheaper option. The v1 open item "3 or 6" is closed at 3.
+3. **Reporting:** the result is reported as limited evidence of incremental dynamic predictive value, without universal claims.
+4. **Dev-to-noise-off shift:** the v1 development fits used noise-on trees. A shift is possible, and is reported, not corrected.
+
+H1 is run only after §C has finished, if GPU time allows before the submission deadline. Otherwise it moves to January.
+
+## E. Development-only checks (no inference)
+
+- **E.1 Noise-off development replication.**
+  - Seeds 1001–1003, placement 0, `pc_submit.sh dev`.
+  - The full §C design runs through `pc_analysis.py` end to end before the freeze.
+  - It replicates H2 under noise off and checks the code.
+- **E.2 High-repeat replay audit.**
+  - Seed 9003, placement 0, k3 @ 20 s {stay, rec} × 8 repeats.
+  - Checks that noise, heterogeneity and headroom estimated from 2–3 repeats agree with a split-half 4 + 4 estimate.
+- **E.3 Stop-weight sensitivity.**
+  - k3 @ 20 s recruitment with the switching cost at 0, 0.5×, 1×, 2× and 4× of 0.1, next to the hard hold.
+  - Seeds 1001–1003, placement 0. Development only.
+  - If the queue does not allow it before the freeze, it moves to January.
+
+## F. Decision rule for the write-up (fixed now)
+
+- **P1 negative (recruitment hurts):** the paper leads with the interference result. Then:
+  - S1 and S2 say whether contact preservation or withdrawal recovers performance;
+  - S3/S3b separate re-planning from physical participation;
+  - S4/S5 give the marginal-contribution contrast.
+- **P1 not significant:** report "no detectable effect of fourth-robot recruitment at 20 s". The mechanism contrasts are reported as estimates, and the paper is framed around the measured mechanisms and the noise-aware evaluation.
+- **P1 positive:** report it as such. The v1 interference claim is withdrawn.
+
+A secondary or supporting result is never relabelled as primary.
+
+## G. Freeze checklist
+
+- [ ] E.1 development replication run and analysed with the frozen script (`outputs/pc_dev/`).
+- [ ] E.2 high-repeat audit analysed (`outputs/pc_audit/`).
+- [ ] Code reviewed: `chain4_branch.py`, `pc_analysis.py`, `pc_submit.sh`.
+- [ ] The default (v1) behaviour of `chain4_branch.py` is unchanged when no new flag is given.
+  - Every new flag is a no-op at its default (code review).
+  - A default-flag smoke run on seed 9101 completes.
+  - Outcomes cannot be compared bit for bit, because of the replay noise (§ version record, item 2).
+- [ ] Contact pool shows no overflow in the development runs.
+- [ ] Films of every arm pair exist for the development runs, including failures.
+- [ ] Seeds 8741–8746 are confirmed unused (grep plus the run directories) at the freeze commit.
+- [ ] The PI approves this file.
+- [ ] The freeze commit records the sha256 values listed at the top.

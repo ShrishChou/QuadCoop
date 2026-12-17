@@ -1,0 +1,5 @@
+action,model,n,cv_mse,cv_r2
+wd,"static (mass, shape, goal, time, team)",308,0.1752,0.086
+wd,static + phase + physical state,308,0.181,0.055
+rec,"static (mass, shape, goal, time, team)",454,0.145,0.104
+rec,static + phase + physical state,454,0.1468,0.093

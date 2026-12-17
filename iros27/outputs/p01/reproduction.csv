@@ -1,0 +1,31 @@
+claim_id,source,quantity,reported,recomputed,numerator,denominator,resampling_unit,match,note
+F1,commit ec5dfd3 message,sha256 of frozen/k_confirm_2to3.json,55451fd2121b,55451fd2121b,,,,yes,re-running k_confirm.py freeze on the committed train/val trees regenerates this file byte for byte
+N1,paper VIII-E,starts on six fresh seeds,3600,3600,,,,yes,
+N2,paper VIII-E,eligible pair decisions at 20 s,3388,3388,,,,yes,
+N3,derived,other starts (3600 - 3388),212,212,,,,yes,delivered before 20 s: 112; fall before 20 s: 100
+P1,plan step 03 check,rescue + disruption + both + neither = eligible,3388,3388,,,,yes,"rescue 605, disruption 208, both succeed 1605, both fail 970"
+P2,plan step 03 check,mean(recruit - stay) = rescue rate - disruption rate (pp),11.717828,11.7178,397,3388,,yes,
+P3,docs k_dispatch (phantom helper),eligible k3 leaves where robot 3 never activated,144,144,,,,yes,
+T5a,paper Table V row 1 / docs endpoint A,"extra deliveries per 100 requests vs mass+object, 10% budget",3.1,3.12869,10.6000,338.8000 calls,task (i.i.d.),yes,numerator = net deliveries primary - baseline; boundary ties share weight
+T5b,paper Table V row 2 / docs endpoint B,within-mass top-half minus bottom-half helper gain (pp),11.9,11.9309,,3388,task within mass (i.i.d.),yes,split is within MASS only (not mass x shape); delta itself uses object identity and mass as inputs; top half = delta >= within-mass median (ties go to top)
+T5c,paper Table V row 3 / docs endpoint C,"payoff vs mass rule per 100 decisions, cost 0.1",1.5,1.53188,51.9000,3388,task (i.i.d.),yes,
+E1,paper VIII-E,ask-rule call rate (%),49,48.9965,1660,3388,,yes,
+E2,paper VIII-E,mass-rule call rate (%),80,79.9587,2709,3388,,yes,
+E3,paper VIII-E,"success, eligible, ask rule (%)",63.4,63.4002,2148,3388,,yes,
+E4,paper VIII-E,"success, eligible, mass rule (%)",65.0,64.9646,2201,3388,,yes,
+E5,docs k_dispatch,"net deliveries per 100 calls, ask rule",20.2,20.1807,335,1660,,yes,
+E6,docs k_dispatch,"net deliveries per 100 calls, mass rule",14.3,14.3226,388,2709,,yes,
+E7,docs k_dispatch,payoff: always recruit minus ask rule (pp),-3.3,-3.27037,,3388,,yes,
+E8,docs k_dispatch,payoff: always stay minus ask rule (pp),-5.0,-4.98819,,3388,,yes,
+E9,docs k_dispatch,most likely to fail: net per 100 calls at 10%,8.0,7.9693,27.000,338.8,,yes,
+E10,docs k_dispatch,random: net per 100 calls at 10%,11.7,11.7178,39.700,338.8,,yes,
+E11,docs k_dispatch,most likely to fail: rescues among its calls,27,27,,,,yes,
+E12,docs k_dispatch,robot 3 for every eligible pair: mean gain (pp),,11.7178,397,3388,,,
+E13,docs k_dispatch,k2null placebo of always-recruit (pp),,0.413223,14,3388,,,"stay-vs-restored-stay sham, see step 02"
+P4,docs k_dispatch correction,robot 3 effect in phantom decisions (pp),5.6,5.55556,8,144,,yes,these 144 recruit leaves never had a third robot
+P5,derived,robot 3 effect excluding phantom decisions (pp),,11.9914,389,3244,,,
+D20,docs k_dispatch 'The tree',"k3 - k2a at 20 kg, seeds 7100+7900, all starts (pp)",9.6,9.58333,23,240,task,yes,
+D40,docs k_dispatch 'The tree',"k3 - k2a at 40 kg, seeds 7100+7900, all starts (pp)",5.0,5,12,240,task,yes,
+D60,docs k_dispatch 'The tree',"k3 - k2a at 60 kg, seeds 7100+7900, all starts (pp)",2.9,2.91667,7,240,task,yes,
+D80,docs k_dispatch 'The tree',"k3 - k2a at 80 kg, seeds 7100+7900, all starts (pp)",24.6,24.5833,59,240,task,yes,
+D100,docs k_dispatch 'The tree',"k3 - k2a at 100 kg, seeds 7100+7900, all starts (pp)",8.8,8.75,21,240,task,NO,

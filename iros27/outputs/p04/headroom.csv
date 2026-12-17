@@ -1,0 +1,49 @@
+seeds,cost,policy,payoff,request_rate_pct,success_pct,decisions,note
+dev,0.0,never call,0.53839,0.0,53.84,1120,
+dev,0.0,always call,0.64732,100.0,64.73,1120,
+dev,0.0,mass threshold (train uplift > c),0.64732,100.0,64.73,1120,
+dev,0.0,hindsight ceiling (best realised branch),0.71339,17.5,,1120,
+dev,0.0,ceiling minus best simple (pp),6.607,,,1120,best simple = always call
+dev,0.0,"noise ceiling: max(stay, stay copy) - stay (pp)",5.893,,,1120,what an oracle over two copies of the SAME action gains
+dev,0.05,never call,0.53839,0.0,53.84,1120,
+dev,0.05,always call,0.59732,100.0,64.73,1120,
+dev,0.05,mass threshold (train uplift > c),0.60098,80.18,64.11,1120,
+dev,0.05,hindsight ceiling (best realised branch),0.70464,17.5,,1120,
+dev,0.05,ceiling minus best simple (pp),10.366,,,1120,best simple = mass threshold (train uplift > c)
+dev,0.05,"noise ceiling: max(stay, stay copy) - stay (pp)",5.893,,,1120,what an oracle over two copies of the SAME action gains
+dev,0.1,never call,0.53839,0.0,53.84,1120,
+dev,0.1,always call,0.54732,100.0,64.73,1120,
+dev,0.1,mass threshold (train uplift > c),0.56089,80.18,64.11,1120,
+dev,0.1,hindsight ceiling (best realised branch),0.69589,17.5,,1120,
+dev,0.1,ceiling minus best simple (pp),13.5,,,1120,best simple = mass threshold (train uplift > c)
+dev,0.1,"noise ceiling: max(stay, stay copy) - stay (pp)",5.893,,,1120,what an oracle over two copies of the SAME action gains
+dev,0.2,never call,0.53839,0.0,53.84,1120,
+dev,0.2,always call,0.44732,100.0,64.73,1120,
+dev,0.2,mass threshold (train uplift > c),0.53839,0.0,53.84,1120,
+dev,0.2,hindsight ceiling (best realised branch),0.67839,17.5,,1120,
+dev,0.2,ceiling minus best simple (pp),14.0,,,1120,best simple = never call
+dev,0.2,"noise ceiling: max(stay, stay copy) - stay (pp)",5.893,,,1120,what an oracle over two copies of the SAME action gains
+confirm,0.0,never call,0.53512,0.0,53.51,3388,
+confirm,0.0,always call,0.6523,100.0,65.23,3388,
+confirm,0.0,mass threshold (train uplift > c),0.6523,100.0,65.23,3388,
+confirm,0.0,hindsight ceiling (best realised branch),0.7137,17.86,,3388,
+confirm,0.0,ceiling minus best simple (pp),6.139,,,3388,best simple = always call
+confirm,0.0,"noise ceiling: max(stay, stay copy) - stay (pp)",7.615,,,3388,what an oracle over two copies of the SAME action gains
+confirm,0.05,never call,0.53512,0.0,53.51,3388,
+confirm,0.05,always call,0.6023,100.0,65.23,3388,
+confirm,0.05,mass threshold (train uplift > c),0.60967,79.96,64.96,3388,
+confirm,0.05,hindsight ceiling (best realised branch),0.70477,17.86,,3388,
+confirm,0.05,ceiling minus best simple (pp),9.51,,,3388,best simple = mass threshold (train uplift > c)
+confirm,0.05,"noise ceiling: max(stay, stay copy) - stay (pp)",7.615,,,3388,what an oracle over two copies of the SAME action gains
+confirm,0.1,never call,0.53512,0.0,53.51,3388,
+confirm,0.1,always call,0.5523,100.0,65.23,3388,
+confirm,0.1,mass threshold (train uplift > c),0.56969,79.96,64.96,3388,
+confirm,0.1,hindsight ceiling (best realised branch),0.69584,17.86,,3388,
+confirm,0.1,ceiling minus best simple (pp),12.615,,,3388,best simple = mass threshold (train uplift > c)
+confirm,0.1,"noise ceiling: max(stay, stay copy) - stay (pp)",7.615,,,3388,what an oracle over two copies of the SAME action gains
+confirm,0.2,never call,0.53512,0.0,53.51,3388,
+confirm,0.2,always call,0.4523,100.0,65.23,3388,
+confirm,0.2,mass threshold (train uplift > c),0.53512,0.0,53.51,3388,
+confirm,0.2,hindsight ceiling (best realised branch),0.67798,17.86,,3388,
+confirm,0.2,ceiling minus best simple (pp),14.286,,,3388,best simple = never call
+confirm,0.2,"noise ceiling: max(stay, stay copy) - stay (pp)",7.615,,,3388,what an oracle over two copies of the SAME action gains

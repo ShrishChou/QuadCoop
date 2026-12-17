@@ -1,0 +1,9 @@
+seeds,budget_pct,K,decisions,ceiling_up_to_K_net,ceiling_exactly_K_net,noise_ceiling_exactly_K_net,mass_rule_K_net,random_K_net_expected
+dev,10,112,1120,112,112,66,30,12.2
+dev,25,280,1120,196,196,66,64,30.5
+dev,50,560,1120,196,196,66,96,61.0
+dev,75,840,1120,196,196,66,111,91.5
+confirm,10,339,3388,339,339,258,78,39.7
+confirm,25,847,3388,605,605,258,191,99.2
+confirm,50,1694,3388,605,605,258,307,198.5
+confirm,75,2541,3388,605,605,258,387,297.8
