@@ -1,0 +1,5 @@
+id,cluster_level,clusters,se_pp,design_effect
+P1,decision (none),91,2.93,1.0
+P1,placement (frozen),37,2.89,0.97
+P1,seed x object,10,2.64,0.81
+P1,seed,1,0.0,0.0

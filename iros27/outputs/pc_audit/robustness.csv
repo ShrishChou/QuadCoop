@@ -1,0 +1,14 @@
+id,group,n,est_pp,studentized_t,p_signflip_studentized,ci
+P1,all,91,-9.48,-3.28,0.0021,
+P1,seed 9003,91,-9.48,,,"[-15.3, -4.2]"
+P1,without seed 9003,0,,,,"[+nan, +nan]"
+P1,object arch,10,-12.5,,,"[-29.7, +0.0]"
+P1,object cube,8,-20.31,,,"[-50.0, -2.5]"
+P1,object cylinder,10,-13.75,,,"[-43.8, +5.0]"
+P1,object dumbbell,12,-7.29,,,"[-13.5, -2.1]"
+P1,object l_shape,10,-10.0,,,"[-30.7, +10.2]"
+P1,object long,8,4.69,,,"[+2.5, +6.2]"
+P1,object plus,11,-5.68,,,"[-10.4, +0.0]"
+P1,object sphere,1,,,,"[+nan, +nan]"
+P1,object t_shape,12,-1.04,,,"[-14.6, +13.5]"
+P1,object u_channel,9,-23.61,,,"[-37.5, -7.1]"

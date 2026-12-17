@@ -1,0 +1,9 @@
+{
+ "runs": [
+  "qc-pc-sweep-s1001",
+  "qc-pc-sweep-s1002",
+  "qc-pc-sweep-s1003"
+ ],
+ "B": 10000,
+ "seed": 20261217
+}

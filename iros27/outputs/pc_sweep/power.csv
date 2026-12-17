@@ -1,0 +1,7 @@
+id,alpha,effect,effect_pp,se_dev_pp,clusters_dev,se_conf_pp,clusters_conf,power
+P1,alpha 0.05,dev estimate,8.73,1.72,111,0.7,666,1.0
+P1,alpha 0.05,half the dev estimate,4.36,1.72,111,0.7,666,1.0
+S1,alpha 0.05,dev estimate,1.82,1.86,111,0.76,666,0.668
+S1,alpha 0.05,half the dev estimate,0.91,1.86,111,0.76,666,0.223
+S1,Holm worst case 0.025,dev estimate,1.82,1.86,111,0.76,666,0.56
+S1,Holm worst case 0.025,half the dev estimate,0.91,1.86,111,0.76,666,0.148
